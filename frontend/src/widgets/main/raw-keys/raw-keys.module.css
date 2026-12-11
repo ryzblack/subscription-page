@@ -1,3 +1,25 @@
+@keyframes bentoFadeIn {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes bentoSheetIn {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 40px, 0) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
 .card {
     padding: 20px;
     border-radius: 28px;
@@ -7,7 +29,29 @@
 }
 
 @media (min-width: 900px) {
-    .card {
+    @keyframes bentoFadeIn {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes bentoSheetIn {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 40px, 0) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+.card {
         padding: 22px 24px;
         border-radius: 30px;
     }
@@ -126,7 +170,7 @@
     border-radius: 34px !important;
     box-shadow: 0 28px 72px rgba(0, 0, 0, 0.82) !important;
     padding: 8px;
-    animation: bentoSheetIn 0.38s var(--bento-ease-back) both;
+    animation: bentoSheetIn 0.45s var(--bento-ease-back) both;
 }
 
 .modalHeader {

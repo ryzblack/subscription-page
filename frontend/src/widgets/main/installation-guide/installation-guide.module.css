@@ -14,7 +14,6 @@
     gap: 10px;
     padding: 0 2px;
     flex: none;
-    animation: bentoRiseIn 0.5s var(--bento-ease) 420ms both;
 }
 
 .installTitle {
@@ -76,7 +75,6 @@
     -ms-overflow-style: none;
     padding-bottom: 2px;
     scroll-snap-type: x proximity;
-    animation: bentoRiseIn 0.5s var(--bento-ease) 490ms both;
 }
 
 .platTabs::-webkit-scrollbar {
@@ -107,8 +105,8 @@
         background var(--bento-dur-fast) var(--bento-ease),
         color var(--bento-dur-fast) var(--bento-ease),
         border-color var(--bento-dur-fast) var(--bento-ease),
-        border-radius var(--bento-dur-fast) var(--bento-ease-back),
-        transform var(--bento-dur-fast) var(--bento-ease);
+        border-radius var(--bento-dur) var(--bento-ease-back),
+        flex-grow var(--bento-dur) var(--bento-ease);
 }
 
 .plat:first-child {
@@ -153,8 +151,8 @@
     overflow: hidden;
     color: var(--bento-primary);
     transition:
-        width var(--bento-dur-fast) var(--bento-ease-back),
-        margin var(--bento-dur-fast) var(--bento-ease-back),
+        width var(--bento-dur) var(--bento-ease-back),
+        margin var(--bento-dur) var(--bento-ease-back),
         opacity var(--bento-dur-fast) var(--bento-ease);
 }
 
@@ -229,12 +227,11 @@
     text-align: start;
     cursor: pointer;
     overflow: hidden;
-    animation: bentoAppPopIn 0.54s var(--bento-ease-back) both;
     transition:
         background var(--bento-dur-fast) var(--bento-ease),
         border-color var(--bento-dur-fast) var(--bento-ease),
         border-radius var(--bento-dur) var(--bento-ease-back),
-        transform 0.14s var(--bento-ease);
+        transform 0.12s var(--bento-ease);
 }
 
 .appSel {
@@ -481,8 +478,8 @@
         background var(--bento-dur-fast) var(--bento-ease),
         border-color var(--bento-dur-fast) var(--bento-ease),
         color var(--bento-dur-fast) var(--bento-ease),
-        border-radius var(--bento-dur-fast) var(--bento-ease-back),
-        transform var(--bento-dur-fast) var(--bento-ease);
+        border-radius var(--bento-dur) var(--bento-ease),
+        transform 0.12s var(--bento-ease);
 }
 
 .actionBtn:active {
@@ -559,8 +556,8 @@
     cursor: pointer;
     transition:
         background var(--bento-dur-fast) var(--bento-ease),
-        border-radius var(--bento-dur-fast) var(--bento-ease-back),
-        transform var(--bento-dur-fast) var(--bento-ease);
+        border-radius var(--bento-dur) var(--bento-ease),
+        transform 0.12s var(--bento-ease);
 }
 
 .fab:hover {

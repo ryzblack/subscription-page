@@ -1,3 +1,27 @@
+@keyframes bentoSway {
+    0% {
+        transform: rotate(-8deg) scale(0.97);
+    }
+    50% {
+        transform: rotate(9deg) scale(1.05);
+    }
+    100% {
+        transform: rotate(-8deg) scale(0.97);
+    }
+}
+
+@keyframes bentoSwayRev {
+    0% {
+        transform: rotate(7deg) scale(1.05);
+    }
+    50% {
+        transform: rotate(-10deg) scale(0.95);
+    }
+    100% {
+        transform: rotate(7deg) scale(1.05);
+    }
+}
+
 .stepsGrid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -18,7 +42,6 @@
     border: 1px solid var(--bento-border-subtle);
     overflow: hidden;
     min-width: 0;
-    animation: bentoStepIn 0.5s cubic-bezier(0.22, 1.15, 0.36, 1) both;
     transition:
         background var(--bento-dur-fast) var(--bento-ease),
         border-color var(--bento-dur-fast) var(--bento-ease);
@@ -281,5 +304,11 @@
 
     .stepDesc {
         font-size: 16.5px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stepShape {
+        animation: none !important;
     }
 }

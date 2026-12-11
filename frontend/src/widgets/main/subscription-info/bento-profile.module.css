@@ -1,3 +1,39 @@
+@keyframes bentoSway {
+    0% {
+        transform: rotate(-8deg) scale(0.97);
+    }
+    50% {
+        transform: rotate(9deg) scale(1.05);
+    }
+    100% {
+        transform: rotate(-8deg) scale(0.97);
+    }
+}
+
+@keyframes bentoSwayRev {
+    0% {
+        transform: rotate(7deg) scale(1.05);
+    }
+    50% {
+        transform: rotate(-10deg) scale(0.95);
+    }
+    100% {
+        transform: rotate(7deg) scale(1.05);
+    }
+}
+
+@keyframes bentoPulse {
+    0%,
+    100% {
+        opacity: 0.45;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.85;
+        transform: scale(1.07);
+    }
+}
+
 .side {
     position: relative;
     display: flex;
@@ -21,7 +57,6 @@
     color: var(--bento-on-primary-c);
     overflow: hidden;
     flex: 1 1 auto;
-    animation: bentoRiseIn 0.56s var(--bento-ease) 50ms both;
     transition: background var(--bento-dur) var(--bento-ease);
 }
 
@@ -52,7 +87,6 @@
     width: 76px;
     height: 76px;
     flex: none;
-    animation: bentoAvatarPop 0.72s var(--bento-ease-back) 140ms both;
 }
 
 .avatarHalo {
@@ -100,7 +134,6 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     unicode-bidi: plaintext;
-    animation: bentoSlideRight 0.5s var(--bento-ease) 220ms both;
 }
 
 .statusChip {
@@ -116,7 +149,6 @@
     font-size: 12.5px;
     font-weight: 700;
     line-height: 1;
-    animation: bentoSlideRight 0.5s var(--bento-ease) 290ms both;
 }
 
 .statusChip svg {
@@ -139,7 +171,6 @@
     z-index: 1;
     margin-top: auto;
     padding-top: 22px;
-    animation: bentoFadeIn 0.52s var(--bento-ease) 360ms both;
 }
 
 .trafficHead {
@@ -205,11 +236,6 @@
     border-radius: var(--bento-r-sm);
     background: var(--bento-secondary-container);
     min-width: 0;
-    animation: bentoRiseIn 0.52s var(--bento-ease) 400ms both;
-}
-
-.tile:nth-child(2) {
-    animation-delay: 470ms;
 }
 
 .tileLabel {
@@ -287,7 +313,6 @@
     overflow: hidden;
     flex: none;
     min-width: 0;
-    animation: bentoRiseIn 0.54s var(--bento-ease) 540ms both;
     transition: background 0.5s var(--bento-ease);
 }
 
@@ -565,5 +590,13 @@
         font-size: 15px;
         line-height: 20px;
         margin-top: 3px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .avatarHalo,
+    .heroShape,
+    .expiryShape {
+        animation: none !important;
     }
 }

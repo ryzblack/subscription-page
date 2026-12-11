@@ -12,10 +12,11 @@ import {
     TimelineBlockRenderer
 } from '@widgets/main'
 import clsx from 'clsx'
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 
 import { Page } from '@shared/ui'
 import { LanguagePicker } from '@shared/ui/language-picker/language-picker.shared'
+import { runPageEntranceChoreography } from '@shared/utils/motion/bento-motion'
 
 import { useAppConfig, useAppConfigStoreActions, useCurrentLang } from '@entities/app-config-store'
 
@@ -45,6 +46,12 @@ export const MainPageComponent = ({ isMobile, platform }: IMainPageComponentProp
     const currentLang = useCurrentLang()
     const { setLanguage } = useAppConfigStoreActions()
     const [logoFailed, setLogoFailed] = useState(false)
+    const pageShellRef = useRef<HTMLDivElement | null>(null)
+
+    useLayoutEffect(() => {
+        if (!pageShellRef.current) return
+        return runPageEntranceChoreography(pageShellRef.current)
+    }, [])
 
     const brandName = config.brandingSettings.title
     let hasCustomLogo = Boolean(config.brandingSettings.logoUrl) && !logoFailed
@@ -72,8 +79,8 @@ export const MainPageComponent = ({ isMobile, platform }: IMainPageComponentProp
 
     return (
         <Page>
-            <div className={classes.pageShell}>
-                <header className={classes.topbar}>
+            <div className={classes.pageShell} ref={pageShellRef}>
+                <header className={classes.topbar} data-bento-anim="topbar">
                     <div className={classes.brandGroup}>
                         <div
                             className={clsx(

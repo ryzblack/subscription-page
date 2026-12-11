@@ -1,240 +1,246 @@
 import clsx from 'clsx'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef } from 'react'
+
+import { easePower2Out, prefersReducedMotion } from '@shared/utils/motion/bento-motion'
 
 import classes from './bento-shapes.module.css'
 
 const WAVE_PATH =
     'M0 10 Q6 1 12 10 T24 10 T36 10 T48 10 T60 10 T72 10 T84 10 T96 10 T108 10 T120 10 T132 10 T144 10 T156 10 T168 10 T180 10 T192 10 T204 10 T216 10 T228 10 T240 10'
 
-const MORPH_SAMPLES = 96
+interface IFourierShapeSpec {
+    a0: number
+    terms: [number, number, number][]
+}
 
 /**
- * Samples polar coordinates for a normalized (0..1) scalloped shape with fixed point count
- * so any two shapes can be smoothly interpolated 1:1 in real time.
+ * Synthesizes a closed smooth cubic Bezier SVG path in normalized [0..1] objectBoundingBox
+ * coordinates from radial Fourier harmonics using Catmull-Rom to cubic Bezier conversion.
+ * Fixed segment count guarantees 1:1 point correspondence for native SVG SMIL morphing.
  */
-function sampleScallopPoints(
-    lobes: number,
-    innerR: number,
-    outerR: number,
-    phase = 0,
-    samples = MORPH_SAMPLES
-): [number, number][] {
+function buildFourierCubicPath(spec: IFourierShapeSpec, segments: number): string {
     const pts: [number, number][] = []
-    for (let i = 0; i < samples; i++) {
-        const angle = (i / samples) * Math.PI * 2
-        const wave = 0.5 + 0.5 * Math.cos(lobes * (angle - phase))
-        const r = innerR + (outerR - innerR) * wave
-        pts.push([0.5 + r * Math.cos(angle), 0.5 + r * Math.sin(angle)])
-    }
-    return pts
-}
-
-function pointsToSvgPath(pts: [number, number][]): string {
-    if (pts.length === 0) return ''
-    let d = `M ${pts[0][0].toFixed(4)} ${pts[0][1].toFixed(4)}`
-    for (let i = 1; i < pts.length; i++) {
-        d += ` L ${pts[i][0].toFixed(4)} ${pts[i][1].toFixed(4)}`
-    }
-    return `${d} Z`
-}
-
-function interpolatePoints(
-    from: [number, number][],
-    to: [number, number][],
-    t: number
-): [number, number][] {
-    const out: [number, number][] = []
-    for (let i = 0; i < from.length; i++) {
-        out.push([
-            from[i][0] + (to[i][0] - from[i][0]) * t,
-            from[i][1] + (to[i][1] - from[i][1]) * t
-        ])
-    }
-    return out
-}
-
-function easeInOutSine(t: number): number {
-    return -(Math.cos(Math.PI * t) - 1) / 2
-}
-
-/**
- * Generates a normalized (0..1) rounded polygon path (e.g., hexagon gem).
- */
-function buildRoundedPolygon(sides: number, radius: number, roundness: number, phase = 0): string {
-    const verts: [number, number][] = []
-    for (let i = 0; i < sides; i++) {
-        const a = (i / sides) * Math.PI * 2 + phase
-        verts.push([0.5 + radius * Math.cos(a), 0.5 + radius * Math.sin(a)])
-    }
-
-    const parts: string[] = []
-    for (let i = 0; i < sides; i++) {
-        const prev = verts[(i - 1 + sides) % sides]
-        const curr = verts[i]
-        const next = verts[(i + 1) % sides]
-
-        const p1x = curr[0] + (prev[0] - curr[0]) * roundness
-        const p1y = curr[1] + (prev[1] - curr[1]) * roundness
-        const p2x = curr[0] + (next[0] - curr[0]) * roundness
-        const p2y = curr[1] + (next[1] - curr[1]) * roundness
-
-        if (i === 0) {
-            parts.push(`M ${p1x.toFixed(4)} ${p1y.toFixed(4)}`)
-        } else {
-            parts.push(`L ${p1x.toFixed(4)} ${p1y.toFixed(4)}`)
+    for (let i = 0; i < segments; i++) {
+        const theta = (i / segments) * Math.PI * 2
+        let r = spec.a0
+        for (const [k, ak, bk] of spec.terms) {
+            r += ak * Math.cos(k * theta) + bk * Math.sin(k * theta)
         }
-        parts.push(
-            `Q ${curr[0].toFixed(4)} ${curr[1].toFixed(4)} ${p2x.toFixed(4)} ${p2y.toFixed(4)}`
-        )
+        const x = Math.max(0, Math.min(1, 0.5 + r * Math.cos(theta)))
+        const y = Math.max(0, Math.min(1, 0.5 + r * Math.sin(theta)))
+        pts.push([x, y])
     }
 
-    return `${parts.join(' ')} Z`
-}
+    const fmt = (n: number) => Number(n.toFixed(4))
+    let d = `M${fmt(pts[0][0])} ${fmt(pts[0][1])}`
+    for (let i = 0; i < segments; i++) {
+        const p0 = pts[(i - 1 + segments) % segments]
+        const p1 = pts[i]
+        const p2 = pts[(i + 1) % segments]
+        const p3 = pts[(i + 2) % segments]
 
-/**
- * Samples polar coordinates for a soft rounded squircle / pillow shape (0..1)
- * matching Cuffy's middle #shMorph cushion phase.
- */
-function sampleSquirclePoints(
-    radius: number,
-    exponent: number,
-    tilt = 0,
-    samples = MORPH_SAMPLES
-): [number, number][] {
-    const pts: [number, number][] = []
-    for (let i = 0; i < samples; i++) {
-        const angle = (i / samples) * Math.PI * 2
-        const a = angle - tilt
-        const c = Math.cos(a)
-        const s = Math.sin(a)
-        const r =
-            radius /
-            Math.pow(
-                Math.pow(Math.abs(c), exponent) + Math.pow(Math.abs(s), exponent),
-                1 / exponent
-            )
-        pts.push([0.5 + r * Math.cos(angle), 0.5 + r * Math.sin(angle)])
-    }
-    return pts
-}
-
-// Primary morph targets matching Cuffy's exact ~12s 3-shape #shMorph cycle:
-// 1) 4-lobe rounded quatrefoil / clover (0..3.3s)
-// 2) Soft rounded cushion squircle (4.5..6.8s)
-// 3) 12-lobe wavy scalloped cookie (8.0..10.6s)
-const MORPH_KEYFRAMES: [number, number][][] = [
-    sampleScallopPoints(4, 0.385, 0.498, Math.PI / 4),
-    sampleSquirclePoints(0.465, 3.6, 0.14),
-    sampleScallopPoints(12, 0.435, 0.498, 0)
-]
-
-// Decorative corner blob morph targets (#bentoFlow & #bentoFlow2) — exact organic silhouettes
-const FLOW_KEYFRAMES: [number, number][][] = [
-    sampleScallopPoints(14, 0.375, 0.498, 0),
-    sampleScallopPoints(8, 0.405, 0.498, 0.35),
-    sampleScallopPoints(11, 0.39, 0.498, 0.15)
-]
-
-const FLOW2_KEYFRAMES: [number, number][][] = [
-    sampleScallopPoints(5, 0.405, 0.498, 0.3),
-    sampleScallopPoints(4, 0.39, 0.498, Math.PI / 4),
-    sampleScallopPoints(6, 0.415, 0.498, 0.15)
-]
-
-// Static wavy cookie clipPath specifically for brand logo (exact photo silhouette)
-const PATH_LOGO_COOKIE = pointsToSvgPath(sampleScallopPoints(10, 0.425, 0.498, 0))
-const PATH_MORPH_INIT = pointsToSvgPath(MORPH_KEYFRAMES[0])
-const PATH_FLOW_INIT = pointsToSvgPath(FLOW_KEYFRAMES[0])
-const PATH_FLOW2_INIT = pointsToSvgPath(FLOW2_KEYFRAMES[0])
-const PATH_CLOVER = pointsToSvgPath(sampleScallopPoints(4, 0.39, 0.495, Math.PI / 4))
-const PATH_FLOWER = pointsToSvgPath(sampleScallopPoints(8, 0.35, 0.495, 0))
-const PATH_PUFFY = pointsToSvgPath(sampleScallopPoints(4, 0.34, 0.495, 0))
-const PATH_SUNNY = pointsToSvgPath(sampleScallopPoints(12, 0.37, 0.495, 0))
-const PATH_GEM = buildRoundedPolygon(6, 0.49, 0.24, 0)
-
-function evaluateMorphCycle(
-    frames: [number, number][][],
-    elapsedMs: number,
-    holdMs: number,
-    transitionMs: number
-): string {
-    const stepMs = holdMs + transitionMs
-    const totalMs = stepMs * frames.length
-    const pos = ((elapsedMs % totalMs) + totalMs) % totalMs
-    const idx = Math.floor(pos / stepMs)
-    const localMs = pos - idx * stepMs
-
-    if (localMs <= holdMs) {
-        return pointsToSvgPath(frames[idx])
+        const c1x = p1[0] + (p2[0] - p0[0]) / 6
+        const c1y = p1[1] + (p2[1] - p0[1]) / 6
+        const c2x = p2[0] - (p3[0] - p1[0]) / 6
+        const c2y = p2[1] - (p3[1] - p1[1]) / 6
+        d += `C${fmt(c1x)} ${fmt(c1y)} ${fmt(c2x)} ${fmt(c2y)} ${fmt(p2[0])} ${fmt(p2[1])}`
     }
 
-    const nextIdx = (idx + 1) % frames.length
-    const rawT = Math.min(1, (localMs - holdMs) / transitionMs)
-    const easedT = easeInOutSine(rawT)
-    return pointsToSvgPath(interpolatePoints(frames[idx], frames[nextIdx], easedT))
+    return `${d}Z`
 }
+
+// #bentoMorph (17s SMIL, 64 cubic segments): 9-lobe organic cookie <-> 4-lobe rounded clover
+const MORPH_SPECS: IFourierShapeSpec[] = [
+    { a0: 0.4739, terms: [[1, 0, 0.0085], [9, 0, -0.0202]] },
+    {
+        a0: 0.5286,
+        terms: [
+            [4, -0.063, -0.0001],
+            [8, -0.0149, -0.0001],
+            [12, -0.0069, -0.0001],
+            [16, -0.0039, -0.0001]
+        ]
+    }
+]
+
+// #bentoFlow (26s SMIL, 56 cubic segments): 9-lobe cookie -> 16-lobe burst -> 8-lobe flower -> 4-lobe clover -> 6-lobe gem
+const FLOW_SPECS: IFourierShapeSpec[] = [
+    { a0: 0.4738, terms: [[1, 0, 0.0087], [9, 0, -0.0201]] },
+    { a0: 0.3718, terms: [[8, 0.0048, 0], [16, 0.0531, 0.0005]] },
+    {
+        a0: 0.4102,
+        terms: [
+            [4, 0.0593, 0],
+            [8, 0.0294, 0],
+            [12, -0.0122, 0],
+            [16, -0.0063, 0],
+            [20, 0.0057, 0]
+        ]
+    },
+    {
+        a0: 0.5283,
+        terms: [
+            [4, -0.0637, 0],
+            [8, -0.0151, -0.0001],
+            [12, -0.0064, -0.0001],
+            [16, -0.0039, -0.0001]
+        ]
+    },
+    { a0: 0.4584, terms: [[6, -0.0224, -0.0002], [12, -0.0035, -0.0001]] }
+]
+
+// #bentoFlow2 (19s SMIL, 48 cubic segments): 6-lobe -> 4-lobe puffy -> 5-lobe -> 4-lobe clover/diamond
+const FLOW2_SPECS: IFourierShapeSpec[] = [
+    {
+        a0: 0.4573,
+        terms: [
+            [2, 0.0387, -0.0001],
+            [4, -0.02, 0.0001],
+            [6, 0.0133, 0.0003],
+            [8, 0.0089, 0.0003]
+        ]
+    },
+    { a0: 0.4614, terms: [[4, -0.0705, 0], [8, -0.0071, 0]] },
+    {
+        a0: 0.4841,
+        terms: [
+            [1, -0.0001, 0.0344],
+            [2, -0.0083, 0],
+            [4, 0.0063, 0.0003],
+            [5, 0.0003, -0.0325],
+            [6, 0.0058, -0.0001],
+            [10, -0.0036, -0.0002]
+        ]
+    },
+    {
+        a0: 0.5145,
+        terms: [
+            [2, 0.0033, -0.0187],
+            [4, -0.0553, -0.0124],
+            [8, 0.0088, 0.0044]
+        ]
+    }
+]
+
+const MORPH_PATHS = MORPH_SPECS.map((spec) => buildFourierCubicPath(spec, 64))
+const MORPH_VALUES = [...MORPH_PATHS, MORPH_PATHS[0]].join(';')
+
+const FLOW_PATHS = FLOW_SPECS.map((spec) => buildFourierCubicPath(spec, 56))
+const FLOW_VALUES = [...FLOW_PATHS, FLOW_PATHS[0]].join(';')
+
+const FLOW2_PATHS = FLOW2_SPECS.map((spec) => buildFourierCubicPath(spec, 48))
+const FLOW2_VALUES = [...FLOW2_PATHS, FLOW2_PATHS[0]].join(';')
+
+const PATH_FLOWER = buildFourierCubicPath(
+    { a0: 0.4266, terms: [[8, 0.0748, 0.0001], [16, -0.0055, 0.0002]] },
+    48
+)
+const PATH_PUFFY = buildFourierCubicPath(
+    {
+        a0: 0.4088,
+        terms: [
+            [4, 0.0571, -0.0004],
+            [8, 0.0317, -0.0001],
+            [12, -0.0089, 0.0003],
+            [16, -0.007, 0.0002],
+            [20, 0.0045, -0.0002]
+        ]
+    },
+    48
+)
+const PATH_GEM = buildFourierCubicPath(
+    {
+        a0: 0.4637,
+        terms: [
+            [2, 0.0279, 0.0003],
+            [4, -0.0109, -0.0005],
+            [6, 0.0067, 0.0008],
+            [8, 0.0126, -0.001]
+        ]
+    },
+    48
+)
+const PATH_CLOVER = buildFourierCubicPath(
+    { a0: 0.5286, terms: [[4, -0.063, 0], [8, -0.0149, 0], [12, -0.0069, 0]] },
+    48
+)
+const PATH_SUNNY = buildFourierCubicPath({ a0: 0.3573, terms: [[16, 0.0855, 0.0002]] }, 56)
 
 export function BentoShapeDefs() {
-    const morphPathRef = useRef<SVGPathElement | null>(null)
-    const flowPathRef = useRef<SVGPathElement | null>(null)
-    const flow2PathRef = useRef<SVGPathElement | null>(null)
+    const svgRef = useRef<SVGSVGElement | null>(null)
 
     useEffect(() => {
-        if (typeof window === 'undefined') return
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-        if (reducedMotion.matches) return
+        if (typeof window === 'undefined' || !svgRef.current) return
+        const svg = svgRef.current
+        const mql = window.matchMedia('(prefers-reduced-motion: reduce)')
 
-        let rafId = 0
-        let start: number | null = null
-
-        const tick = (now: number) => {
-            if (start === null) {
-                start = now
+        const syncReducedMotion = () => {
+            if (mql.matches) {
+                if (typeof svg.pauseAnimations === 'function') {
+                    svg.pauseAnimations()
+                }
+                if (typeof svg.setCurrentTime === 'function') {
+                    svg.setCurrentTime(0)
+                }
+            } else if (typeof svg.unpauseAnimations === 'function') {
+                svg.unpauseAnimations()
             }
-            const elapsed = Math.max(0, now - start)
-
-            if (morphPathRef.current) {
-                morphPathRef.current.setAttribute(
-                    'd',
-                    evaluateMorphCycle(MORPH_KEYFRAMES, elapsed, 2600, 1400)
-                )
-            }
-
-            if (flowPathRef.current) {
-                flowPathRef.current.setAttribute(
-                    'd',
-                    evaluateMorphCycle(FLOW_KEYFRAMES, elapsed + 500, 1400, 3200)
-                )
-            }
-
-            if (flow2PathRef.current) {
-                flow2PathRef.current.setAttribute(
-                    'd',
-                    evaluateMorphCycle(FLOW2_KEYFRAMES, elapsed + 1800, 1600, 3400)
-                )
-            }
-
-            rafId = window.requestAnimationFrame(tick)
         }
 
-        rafId = window.requestAnimationFrame(tick)
-        return () => window.cancelAnimationFrame(rafId)
+        syncReducedMotion()
+        mql.addEventListener('change', syncReducedMotion)
+        return () => mql.removeEventListener('change', syncReducedMotion)
     }, [])
 
     return (
-        <svg aria-hidden="true" className={classes.defsSvg} focusable="false">
+        <svg
+            aria-hidden="true"
+            className={classes.defsSvg}
+            focusable="false"
+            height="0"
+            id="bento-defs"
+            ref={svgRef}
+            width="0"
+        >
             <defs>
-                <clipPath clipPathUnits="objectBoundingBox" id="bentoLogoCookie">
-                    <path d={PATH_LOGO_COOKIE} />
-                </clipPath>
                 <clipPath clipPathUnits="objectBoundingBox" id="bentoMorph">
-                    <path d={PATH_MORPH_INIT} ref={morphPathRef} />
+                    <path d={MORPH_PATHS[0]}>
+                        <animate
+                            attributeName="d"
+                            calcMode="spline"
+                            dur="17s"
+                            keySplines="0.4 0 0.2 1;0.4 0 0.2 1"
+                            keyTimes="0;0.5;1"
+                            repeatCount="indefinite"
+                            values={MORPH_VALUES}
+                        />
+                    </path>
                 </clipPath>
                 <clipPath clipPathUnits="objectBoundingBox" id="bentoFlow">
-                    <path d={PATH_FLOW_INIT} ref={flowPathRef} />
+                    <path d={FLOW_PATHS[0]}>
+                        <animate
+                            attributeName="d"
+                            calcMode="spline"
+                            dur="26s"
+                            keySplines="0.2 0 0 1;0.2 0 0 1;0.2 0 0 1;0.2 0 0 1;0.2 0 0 1"
+                            keyTimes="0;0.2;0.4;0.6;0.8;1"
+                            repeatCount="indefinite"
+                            values={FLOW_VALUES}
+                        />
+                    </path>
                 </clipPath>
                 <clipPath clipPathUnits="objectBoundingBox" id="bentoFlow2">
-                    <path d={PATH_FLOW2_INIT} ref={flow2PathRef} />
+                    <path d={FLOW2_PATHS[0]}>
+                        <animate
+                            attributeName="d"
+                            calcMode="spline"
+                            dur="19s"
+                            keySplines="0.2 0 0 1;0.2 0 0 1;0.2 0 0 1;0.2 0 0 1"
+                            keyTimes="0;0.25;0.5;0.75;1"
+                            repeatCount="indefinite"
+                            values={FLOW2_VALUES}
+                        />
+                    </path>
                 </clipPath>
                 <clipPath clipPathUnits="objectBoundingBox" id="bentoClover">
                     <path d={PATH_CLOVER} />
@@ -273,21 +279,44 @@ interface IBentoTrafficWaveProps {
     percent: number
 }
 
+const CAPPED_REVEAL_DELAY_MS = 350
+const CAPPED_REVEAL_DURATION_MS = 1400
+
 export function BentoTrafficWave({ isUnlimited, percent }: IBentoTrafficWaveProps) {
     const clipId = useId()
-    const [revealed, setRevealed] = useState(false)
+    const clipRectRef = useRef<SVGRectElement | null>(null)
+    const clamped = Math.max(0, Math.min(100, percent))
+    const targetWidth = (clamped / 100) * 240
 
     useEffect(() => {
-        const raf = window.requestAnimationFrame(() => {
-            setRevealed(true)
-        })
-        return () => window.cancelAnimationFrame(raf)
-    }, [])
+        const rect = clipRectRef.current
+        if (!rect || isUnlimited) return
 
-    const clamped = Math.max(0, Math.min(100, percent))
-    const targetPercent = revealed ? clamped : 0
-    const fillWidth = Math.max(targetPercent > 0 ? 10 : 0, (targetPercent / 100) * 240)
-    const rightInset = `${(100 - (fillWidth / 240) * 100).toFixed(2)}%`
+        if (prefersReducedMotion()) {
+            rect.setAttribute('width', targetWidth.toFixed(2))
+            return
+        }
+
+        rect.setAttribute('width', '0')
+        let rafId = 0
+        const startTime = performance.now() + CAPPED_REVEAL_DELAY_MS
+
+        const tick = (now: number) => {
+            if (now < startTime) {
+                rafId = window.requestAnimationFrame(tick)
+                return
+            }
+            const rawT = Math.min(1, (now - startTime) / CAPPED_REVEAL_DURATION_MS)
+            const currentWidth = targetWidth * easePower2Out(rawT)
+            rect.setAttribute('width', currentWidth.toFixed(2))
+            if (rawT < 1) {
+                rafId = window.requestAnimationFrame(tick)
+            }
+        }
+
+        rafId = window.requestAnimationFrame(tick)
+        return () => window.cancelAnimationFrame(rafId)
+    }, [isUnlimited, targetWidth])
 
     return (
         <svg
@@ -297,37 +326,26 @@ export function BentoTrafficWave({ isUnlimited, percent }: IBentoTrafficWaveProp
             preserveAspectRatio="none"
             viewBox="0 0 240 20"
         >
+            <defs>
+                <clipPath id={clipId}>
+                    <rect height="20" ref={clipRectRef} width="0" x="0" y="0" />
+                </clipPath>
+            </defs>
             <path className={classes.waveTrack} d={WAVE_PATH} />
-            {isUnlimited ? (
-                <path className={classes.waveFlow} d={WAVE_PATH} />
-            ) : (
-                <>
-                    <defs>
-                        <clipPath id={clipId}>
-                            <rect
-                                className={classes.waveClipRect}
-                                height="20"
-                                width={fillWidth}
-                                x="0"
-                                y="0"
-                            />
-                        </clipPath>
-                    </defs>
-                    <path
-                        className={clsx(
-                            classes.waveFill,
-                            clamped >= 90 && classes.waveFillCrit,
-                            clamped >= 75 && clamped < 90 && classes.waveFillWarn
-                        )}
-                        d={WAVE_PATH}
-                        style={{ clipPath: `inset(0 ${rightInset} 0 0)` }}
-                    />
-                    <path
-                        className={classes.waveFlowCapped}
-                        clipPath={`url(#${clipId})`}
-                        d={WAVE_PATH}
-                    />
-                </>
+            <path
+                className={clsx(classes.waveFlow, !isUnlimited && classes.waveFlowCapped)}
+                d={WAVE_PATH}
+            />
+            {!isUnlimited && (
+                <path
+                    className={clsx(
+                        classes.waveFill,
+                        clamped >= 90 && classes.waveFillCrit,
+                        clamped >= 75 && clamped < 90 && classes.waveFillWarn
+                    )}
+                    clipPath={`url(#${clipId})`}
+                    d={WAVE_PATH}
+                />
             )}
         </svg>
     )

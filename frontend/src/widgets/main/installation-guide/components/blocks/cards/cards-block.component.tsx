@@ -95,10 +95,8 @@ export const CardsBlockRenderer = ({
                             isBottomRowEvenRight && classes.stepBottomRight,
                             isFullSpanLast && classes.stepFullSpan
                         )}
+                        data-bento-anim="step"
                         key={index}
-                        style={{
-                            animationDelay: `calc(var(--bento-step-base-delay, 0ms) + ${index * 80}ms)`
-                        }}
                     >
                         {meta.shapeClass && (
                             <div

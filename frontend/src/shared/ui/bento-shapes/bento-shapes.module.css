@@ -1,3 +1,53 @@
+@keyframes bentoFloatA {
+    0%,
+    100% {
+        transform: translateZ(0) rotate(0deg);
+    }
+    50% {
+        transform: translate3d(34px, -28px, 0) rotate(14deg);
+    }
+}
+
+@keyframes bentoFloatB {
+    0%,
+    100% {
+        transform: translateZ(0) rotate(0deg);
+    }
+    50% {
+        transform: translate3d(-40px, 26px, 0) rotate(-16deg);
+    }
+}
+
+@keyframes bentoSway {
+    0% {
+        transform: rotate(-8deg) scale(0.97);
+    }
+    50% {
+        transform: rotate(9deg) scale(1.05);
+    }
+    100% {
+        transform: rotate(-8deg) scale(0.97);
+    }
+}
+
+@keyframes bentoSwayRev {
+    0% {
+        transform: rotate(7deg) scale(1.05);
+    }
+    50% {
+        transform: rotate(-10deg) scale(0.95);
+    }
+    100% {
+        transform: rotate(7deg) scale(1.05);
+    }
+}
+
+@keyframes bentoWaveDash {
+    to {
+        stroke-dashoffset: -600;
+    }
+}
+
 .defsSvg {
     position: absolute;
     width: 0;
@@ -17,18 +67,16 @@
 .blob {
     position: absolute;
     display: block;
-    will-change: transform;
 }
 
 .blobA {
     top: -120px;
-    left: -100px;
+    right: -140px;
     width: 360px;
     height: 360px;
-    border-radius: 50%;
     background: radial-gradient(
         circle at 50% 50%,
-        rgba(241, 57, 107, 0.36),
+        rgba(241, 57, 107, 0.34),
         rgba(241, 57, 107, 0) 70%
     );
     filter: blur(18px);
@@ -36,23 +84,22 @@
 }
 
 .blobB {
-    right: -130px;
-    bottom: -140px;
+    bottom: -220px;
+    left: -140px;
     width: 420px;
     height: 420px;
-    border-radius: 50%;
     background: radial-gradient(
         circle at 50% 50%,
-        rgba(241, 57, 107, 0.2),
-        rgba(241, 57, 107, 0) 70%
+        rgba(255, 79, 216, 0.16),
+        rgba(255, 79, 216, 0) 70%
     );
     filter: blur(24px);
     animation: bentoFloatB 36s ease-in-out infinite;
 }
 
 .blobC {
-    top: 38%;
-    right: -110px;
+    top: 560px;
+    left: -130px;
     width: 300px;
     height: 300px;
     clip-path: url(#bentoFlow2);
@@ -60,54 +107,56 @@
     animation: bentoSwayRev 23s var(--bento-ease-soft) infinite;
 }
 
-.blobD,
+.blobD {
+    top: -110px;
+    right: -80px;
+    width: 340px;
+    height: 340px;
+    clip-path: url(#bentoFlow);
+    background: linear-gradient(140deg, rgba(255, 158, 184, 0.13), rgba(241, 57, 107, 0.02));
+    animation: bentoSway 19s var(--bento-ease-soft) infinite;
+    display: none;
+}
+
 .blobE {
+    bottom: 80px;
+    left: 520px;
+    width: 220px;
+    height: 220px;
+    clip-path: url(#bentoFlow2);
+    background: linear-gradient(140deg, rgba(241, 57, 107, 0.12), rgba(241, 57, 107, 0.02));
+    animation: bentoSwayRev 23s var(--bento-ease-soft) infinite;
     display: none;
 }
 
 @media (min-width: 900px) {
     .blobA {
-        width: 540px;
-        height: 540px;
         top: -170px;
         left: -110px;
+        right: auto;
+        width: 540px;
+        height: 540px;
     }
 
     .blobB {
+        bottom: -190px;
+        right: -130px;
+        left: auto;
         width: 580px;
         height: 580px;
-        right: -130px;
-        bottom: -190px;
     }
 
     .blobC {
         display: none;
     }
 
-    .blobD {
-        display: block;
-        top: -70px;
-        right: -60px;
-        width: 340px;
-        height: 340px;
-        clip-path: url(#bentoFlow);
-        background: linear-gradient(140deg, rgba(255, 158, 184, 0.14), rgba(241, 57, 107, 0.02));
-        animation: bentoSway 19s var(--bento-ease-soft) infinite;
-    }
-
+    .blobD,
     .blobE {
         display: block;
-        left: -70px;
-        bottom: 6%;
-        width: 220px;
-        height: 220px;
-        clip-path: url(#bentoFlow2);
-        background: linear-gradient(140deg, rgba(241, 57, 107, 0.13), rgba(241, 57, 107, 0.02));
-        animation: bentoSwayRev 23s var(--bento-ease-soft) infinite;
     }
 }
 
-/* Wavy traffic progress bar — exact Cuffy geometry & motion */
+/* Wavy traffic progress bar — exact reference geometry & dash motion */
 .wave {
     display: block;
     width: 100%;
@@ -146,26 +195,15 @@
     animation: bentoWaveDash 6s linear infinite;
 }
 
+.waveFlowCapped {
+    opacity: 0.35;
+}
+
 .waveFill {
     fill: none;
-    stroke: rgba(255, 225, 234, 0.72);
-    stroke-width: 3.2;
+    stroke: var(--bento-on-primary-c);
+    stroke-width: 3;
     stroke-linecap: round;
-    transition: clip-path 1s var(--bento-ease);
-}
-
-.waveClipRect {
-    transition: width 1s var(--bento-ease);
-}
-
-.waveFlowCapped {
-    fill: none;
-    stroke: #ffffff;
-    stroke-width: 3.2;
-    stroke-linecap: round;
-    stroke-dasharray: 24 68;
-    opacity: 0.92;
-    animation: bentoWaveDash 5.5s linear infinite;
 }
 
 .waveFillWarn {
@@ -174,4 +212,11 @@
 
 .waveFillCrit {
     stroke: var(--bento-on-crit-c);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .blob,
+    .waveFlow {
+        animation: none !important;
+    }
 }

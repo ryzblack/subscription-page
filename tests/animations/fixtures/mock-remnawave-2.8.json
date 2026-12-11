@@ -1,0 +1,394 @@
+{
+  "appConfig": {
+    "version": "1",
+    "locales": ["en", "ru", "fa"],
+    "brandingSettings": {
+      "title": "Demo Rose VPN",
+      "logoUrl": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23080808'/%3E%3Ccircle cx='32' cy='32' r='20' fill='%23F1396B'/%3E%3C/svg%3E",
+      "supportUrl": "https://example.com/support"
+    },
+    "uiConfig": {
+      "subscriptionInfoBlockType": "cards",
+      "installationGuidesBlockType": "cards"
+    },
+    "baseSettings": {
+      "metaTitle": "Demo Rose VPN Subscription",
+      "metaDescription": "Synthetic Remnawave 2.8.0 test fixture",
+      "showConnectionKeys": false,
+      "hideGetLinkButton": false
+    },
+    "baseTranslations": {
+      "installationGuideHeader": { "en": "Setup", "ru": "Установка", "fa": "راهنمای نصب" },
+      "connectionKeysHeader": { "en": "Connection keys", "ru": "Ключи подключения", "fa": "کلیدهای اتصال" },
+      "linkCopied": { "en": "Link copied", "ru": "Ссылка скопирована", "fa": "لینک کپی شد" },
+      "linkCopiedToClipboard": { "en": "Copied to clipboard", "ru": "Скопировано в буфер обмена", "fa": "در حافظه کپی شد" },
+      "getLink": { "en": "Get link", "ru": "Получить ссылку", "fa": "دریافت لینک" },
+      "scanQrCode": { "en": "QR code", "ru": "QR-код", "fa": "کد QR" },
+      "scanQrCodeDescription": { "en": "Scan with your VPN app", "ru": "Отсканируйте в приложении", "fa": "با برنامه VPN اسکن کنید" },
+      "copyLink": { "en": "Copy", "ru": "Скопировать", "fa": "کپی لینک" },
+      "name": { "en": "User", "ru": "Пользователь", "fa": "کاربر" },
+      "status": { "en": "Status", "ru": "Статус", "fa": "وضعیت" },
+      "active": { "en": "Active", "ru": "Активна", "fa": "فعال" },
+      "inactive": { "en": "Inactive", "ru": "Неактивна", "fa": "غیرفعال" },
+      "expires": { "en": "Expires", "ru": "Истекает", "fa": "انقضا" },
+      "bandwidth": { "en": "Traffic", "ru": "Трафик", "fa": "ترافیک" },
+      "scanToImport": { "en": "Scan to import", "ru": "Сканируйте для импорта", "fa": "برای وارد کردن اسکن کنید" },
+      "expiresIn": { "en": "Expires in", "ru": "Истекает через", "fa": "انقضا در" },
+      "expired": { "en": "Expired", "ru": "Истекла", "fa": "منقضی شده" },
+      "unknown": { "en": "Unknown", "ru": "Неизвестно", "fa": "نامشخص" },
+      "indefinitely": { "en": "Lifetime", "ru": "Бессрочная", "fa": "نامحدود" }
+    },
+    "svgLibrary": {
+      "platIcon": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><rect x='3' y='4' width='18' height='12' rx='2'/><path d='M8 20h8M12 16v4'/></svg>",
+      "appAlpha": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><polygon points='12 3 21 19 3 19'/></svg>",
+      "appBeta": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><circle cx='12' cy='12' r='8'/></svg>",
+      "appGamma": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><rect x='4' y='4' width='16' height='16' rx='4'/></svg>",
+      "download": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M12 4v12m0 0l-4-4m4 4l4-4M4 18h16'/></svg>",
+      "plus": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M12 5v14M5 12h14'/></svg>",
+      "help": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><circle cx='12' cy='12' r='9'/><path d='M12 8v4M12 16h.01'/></svg>",
+      "check": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M5 12l5 5L20 7'/></svg>",
+      "ext": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M14 4h6v6M20 4L11 13M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4'/></svg>"
+    },
+    "platforms": {
+      "linux": {
+        "displayName": { "en": "Linux", "ru": "Linux", "fa": "لینوکس" },
+        "svgIconKey": "platIcon",
+        "apps": [
+          {
+            "name": "AlphaClient",
+            "svgIconKey": "appAlpha",
+            "featured": true,
+            "blocks": [
+              {
+                "svgIconKey": "download",
+                "svgIconColor": "pink",
+                "title": { "en": "Install the app", "ru": "Установка приложения", "fa": "نصب برنامه" },
+                "description": { "en": "Download and install AlphaClient for your system.", "ru": "Скачайте и установите AlphaClient для вашей системы.", "fa": "برنامه را دانلود و نصب کنید." },
+                "buttons": [
+                  { "link": "https://example.com/alpha-linux", "type": "external", "text": { "en": "Download AppImage", "ru": "Скачать AppImage", "fa": "دانلود" }, "svgIconKey": "ext" },
+                  { "link": "https://example.com/alpha-deb", "type": "external", "text": { "en": "Download DEB", "ru": "Скачать DEB", "fa": "دانلود DEB" }, "svgIconKey": "ext" }
+                ]
+              },
+              {
+                "svgIconKey": "plus",
+                "svgIconColor": "pink",
+                "title": { "en": "Add the subscription", "ru": "Добавление подписки", "fa": "افزودن اشتراک" },
+                "description": { "en": "Tap the button below to import your configuration automatically.", "ru": "Нажмите кнопку ниже, чтобы автоматически добавить конфигурацию.", "fa": "روی دکمه زیر بزنید." },
+                "buttons": [
+                  { "link": "happ://add/{{SUBSCRIPTION_LINK}}", "type": "subscriptionLink", "text": { "en": "Add subscription", "ru": "Добавить подписку", "fa": "افزودن اشتراک" }, "svgIconKey": "plus" }
+                ]
+              },
+              {
+                "svgIconKey": "help",
+                "svgIconColor": "gray",
+                "title": { "en": "If nothing happened", "ru": "Если подписка не добавилась", "fa": "اگر اضافه نشد" },
+                "description": { "en": "Copy the subscription link manually and paste it inside the app.", "ru": "Скопируйте ссылку вручную и вставьте в приложении.", "fa": "لینک را به صورت دستی کپی کنید." },
+                "buttons": []
+              },
+              {
+                "svgIconKey": "check",
+                "svgIconColor": "green",
+                "title": { "en": "Connect and use", "ru": "Подключение и использование", "fa": "اتصال و استفاده" },
+                "description": { "en": "Select a region and enable the VPN toggle to connect.", "ru": "Выберите сервер и включите переключатель для подключения.", "fa": "سرور را انتخاب و متصل شوید." },
+                "buttons": []
+              }
+            ]
+          },
+          {
+            "name": "BetaTunnel",
+            "svgIconKey": "appBeta",
+            "featured": false,
+            "blocks": [
+              {
+                "svgIconKey": "download",
+                "svgIconColor": "pink",
+                "title": { "en": "Install BetaTunnel", "ru": "Установите BetaTunnel", "fa": "نصب BetaTunnel" },
+                "description": { "en": "Get the latest release of BetaTunnel.", "ru": "Установите последнюю версию BetaTunnel.", "fa": "آخرین نسخه را نصب کنید." },
+                "buttons": [
+                  { "link": "https://example.com/beta", "type": "external", "text": { "en": "Open Releases", "ru": "Открыть релизы", "fa": "انتشارها" }, "svgIconKey": "ext" }
+                ]
+              },
+              {
+                "svgIconKey": "plus",
+                "svgIconColor": "pink",
+                "title": { "en": "Import profile", "ru": "Импорт профиля", "fa": "وارد کردن پروفایل" },
+                "description": { "en": "Import your profile with one click.", "ru": "Импортируйте профиль в один клик.", "fa": "پروفایل را وارد کنید." },
+                "buttons": [
+                  { "link": "beta://import/{{SUBSCRIPTION_LINK}}", "type": "subscriptionLink", "text": { "en": "Import now", "ru": "Импортировать", "fa": "وارد کردن" }, "svgIconKey": "plus" }
+                ]
+              },
+              {
+                "svgIconKey": "check",
+                "svgIconColor": "green",
+                "title": { "en": "Start tunnel", "ru": "Запустите туннель", "fa": "شروع اتصال" },
+                "description": { "en": "Press Connect to start secure browsing.", "ru": "Нажмите Подключить для запуска.", "fa": "برای شروع اتصال کلیک کنید." },
+                "buttons": []
+              }
+            ]
+          },
+          {
+            "name": "GammaCore",
+            "svgIconKey": "appGamma",
+            "featured": false,
+            "blocks": [
+              {
+                "svgIconKey": "download",
+                "svgIconColor": "pink",
+                "title": { "en": "Download GammaCore", "ru": "Скачать GammaCore", "fa": "دانلود GammaCore" },
+                "description": { "en": "Install GammaCore package.", "ru": "Установите пакет GammaCore.", "fa": "بسته را نصب کنید." },
+                "buttons": [
+                  { "link": "https://example.com/gamma", "type": "external", "text": { "en": "Download", "ru": "Скачать", "fa": "دانلود" }, "svgIconKey": "ext" }
+                ]
+              },
+              {
+                "svgIconKey": "plus",
+                "svgIconColor": "pink",
+                "title": { "en": "Sync subscription", "ru": "Синхронизация", "fa": "همگام‌سازی" },
+                "description": { "en": "Add subscription URL.", "ru": "Добавьте ссылку подписки.", "fa": "لینک را اضافه کنید." },
+                "buttons": [
+                  { "link": "gamma://sub/{{SUBSCRIPTION_LINK}}", "type": "subscriptionLink", "text": { "en": "Add link", "ru": "Добавить", "fa": "افزودن" }, "svgIconKey": "plus" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "windows": {
+        "displayName": { "en": "Windows", "ru": "Windows", "fa": "ویندوز" },
+        "svgIconKey": "platIcon",
+        "apps": [
+          {
+            "name": "WinAlpha",
+            "svgIconKey": "appAlpha",
+            "featured": true,
+            "blocks": [
+              {
+                "svgIconKey": "download",
+                "svgIconColor": "pink",
+                "title": { "en": "Download installer", "ru": "Скачайте установщик", "fa": "دانلود نصب‌کننده" },
+                "description": { "en": "Run the Windows installer.", "ru": "Запустите установщик Windows.", "fa": "نصب‌کننده را اجرا کنید." },
+                "buttons": [
+                  { "link": "https://example.com/win-exe", "type": "external", "text": { "en": "Download EXE", "ru": "Скачать EXE", "fa": "دانلود EXE" }, "svgIconKey": "ext" }
+                ]
+              },
+              {
+                "svgIconKey": "plus",
+                "svgIconColor": "pink",
+                "title": { "en": "Add subscription", "ru": "Добавить подписку", "fa": "افزودن اشتراک" },
+                "description": { "en": "Click to add subscription.", "ru": "Нажмите для добавления.", "fa": "برای افزودن کلیک کنید." },
+                "buttons": [
+                  { "link": "happ://add/{{SUBSCRIPTION_LINK}}", "type": "subscriptionLink", "text": { "en": "Add subscription", "ru": "Добавить подписку", "fa": "افزودن" }, "svgIconKey": "plus" }
+                ]
+              },
+              {
+                "svgIconKey": "check",
+                "svgIconColor": "green",
+                "title": { "en": "Connect", "ru": "Подключение", "fa": "اتصال" },
+                "description": { "en": "Pick a location and connect.", "ru": "Выберите локацию и подключитесь.", "fa": "مکان را انتخاب کنید." },
+                "buttons": []
+              }
+            ]
+          },
+          {
+            "name": "WinBeta",
+            "svgIconKey": "appBeta",
+            "featured": false,
+            "blocks": [
+              {
+                "svgIconKey": "download",
+                "svgIconColor": "pink",
+                "title": { "en": "Install WinBeta", "ru": "Установить WinBeta", "fa": "نصب WinBeta" },
+                "description": { "en": "Install WinBeta client.", "ru": "Установите клиент WinBeta.", "fa": "کلاینت را نصب کنید." },
+                "buttons": []
+              }
+            ]
+          }
+        ]
+      },
+      "ios": {
+        "displayName": { "en": "iOS", "ru": "iOS", "fa": "iOS" },
+        "svgIconKey": "platIcon",
+        "apps": [
+          {
+            "name": "iOSClient",
+            "svgIconKey": "appAlpha",
+            "featured": true,
+            "blocks": [
+              {
+                "svgIconKey": "download",
+                "svgIconColor": "pink",
+                "title": { "en": "Install from App Store", "ru": "Установка из App Store", "fa": "نصب از اپ استور" },
+                "description": { "en": "Download from the App Store.", "ru": "Скачайте из App Store.", "fa": "از اپ استور دانلود کنید." },
+                "buttons": [
+                  { "link": "https://example.com/ios", "type": "external", "text": { "en": "App Store", "ru": "App Store", "fa": "App Store" }, "svgIconKey": "ext" }
+                ]
+              },
+              {
+                "svgIconKey": "plus",
+                "svgIconColor": "pink",
+                "title": { "en": "Import", "ru": "Импорт", "fa": "وارد کردن" },
+                "description": { "en": "Tap Add subscription.", "ru": "Нажмите Добавить подписку.", "fa": "افزودن را بزنید." },
+                "buttons": [
+                  { "link": "happ://add/{{SUBSCRIPTION_LINK}}", "type": "subscriptionLink", "text": { "en": "Add subscription", "ru": "Добавить подписку", "fa": "افزودن" }, "svgIconKey": "plus" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "android": {
+        "displayName": { "en": "Android", "ru": "Android", "fa": "اندروید" },
+        "svgIconKey": "platIcon",
+        "apps": [
+          {
+            "name": "DroidClient",
+            "svgIconKey": "appBeta",
+            "featured": true,
+            "blocks": [
+              {
+                "svgIconKey": "download",
+                "svgIconColor": "pink",
+                "title": { "en": "Install APK", "ru": "Установка APK", "fa": "نصب APK" },
+                "description": { "en": "Download APK release.", "ru": "Скачайте APK-файл.", "fa": "فایل APK را دانلود کنید." },
+                "buttons": [
+                  { "link": "https://example.com/apk", "type": "external", "text": { "en": "Download APK", "ru": "Скачать APK", "fa": "دانلود APK" }, "svgIconKey": "ext" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "macos": {
+        "displayName": { "en": "macOS", "ru": "macOS", "fa": "مک‌اواس" },
+        "svgIconKey": "platIcon",
+        "apps": [
+          {
+            "name": "MacClient",
+            "svgIconKey": "appGamma",
+            "featured": true,
+            "blocks": [
+              {
+                "svgIconKey": "download",
+                "svgIconColor": "pink",
+                "title": { "en": "Install DMG", "ru": "Установка DMG", "fa": "نصب DMG" },
+                "description": { "en": "Open DMG image.", "ru": "Откройте образ DMG.", "fa": "فایل DMG را باز کنید." },
+                "buttons": []
+              }
+            ]
+          }
+        ]
+      },
+      "androidTV": {
+        "displayName": { "en": "Android TV", "ru": "Android TV", "fa": "اندروید تی‌وی" },
+        "svgIconKey": "platIcon",
+        "apps": [
+          {
+            "name": "TVClient",
+            "svgIconKey": "appAlpha",
+            "featured": true,
+            "blocks": [
+              {
+                "svgIconKey": "download",
+                "svgIconColor": "pink",
+                "title": { "en": "Install on TV", "ru": "Установка на ТВ", "fa": "نصب روی تلویزیون" },
+                "description": { "en": "Install via Google Play.", "ru": "Установите через Google Play.", "fa": "از گوگل پلی نصب کنید." },
+                "buttons": []
+              }
+            ]
+          }
+        ]
+      },
+      "appleTV": {
+        "displayName": { "en": "Apple TV", "ru": "Apple TV", "fa": "اپل تی‌وی" },
+        "svgIconKey": "platIcon",
+        "apps": [
+          {
+            "name": "AppleTVClient",
+            "svgIconKey": "appBeta",
+            "featured": true,
+            "blocks": [
+              {
+                "svgIconKey": "download",
+                "svgIconColor": "pink",
+                "title": { "en": "Install on Apple TV", "ru": "Установка на Apple TV", "fa": "نصب روی اپل تی‌وی" },
+                "description": { "en": "Install via tvOS App Store.", "ru": "Установите из tvOS App Store.", "fa": "از اپ استور tvOS نصب کنید." },
+                "buttons": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "subscriptions": {
+    "active-unlimited": {
+      "response": {
+        "isFound": true,
+        "user": {
+          "shortUuid": "demo-unlimited-01",
+          "daysLeft": 30,
+          "trafficUsed": "14.20 GiB",
+          "trafficLimit": "0",
+          "lifetimeTrafficUsed": "48.60 GiB",
+          "trafficUsedBytes": "15247133900",
+          "trafficLimitBytes": "0",
+          "lifetimeTrafficUsedBytes": "52183853465",
+          "username": "RoseDemoUser",
+          "expiresAt": "2027-01-10T12:00:00.000Z",
+          "isActive": true,
+          "userStatus": "ACTIVE",
+          "trafficLimitStrategy": "NO_RESET"
+        },
+        "links": ["vless://demo-node-1@example.com:443#DemoNode1"],
+        "ssConfLinks": {},
+        "subscriptionUrl": "https://sub.example.com/demo-unlimited-01"
+      }
+    },
+    "capped-warn": {
+      "response": {
+        "isFound": true,
+        "user": {
+          "shortUuid": "demo-capped-02",
+          "daysLeft": 7,
+          "trafficUsed": "64.00 GiB",
+          "trafficLimit": "100.00 GiB",
+          "lifetimeTrafficUsed": "120.00 GiB",
+          "trafficUsedBytes": "68719476736",
+          "trafficLimitBytes": "107374182400",
+          "lifetimeTrafficUsedBytes": "128849018880",
+          "username": "CappedDemoUser",
+          "expiresAt": "2026-12-18T12:00:00.000Z",
+          "isActive": true,
+          "userStatus": "ACTIVE",
+          "trafficLimitStrategy": "MONTH"
+        },
+        "links": ["vless://demo-node-2@example.com:443#DemoNode2"],
+        "ssConfLinks": {},
+        "subscriptionUrl": "https://sub.example.com/demo-capped-02"
+      }
+    },
+    "expired": {
+      "response": {
+        "isFound": true,
+        "user": {
+          "shortUuid": "demo-expired-03",
+          "daysLeft": 0,
+          "trafficUsed": "50.00 GiB",
+          "trafficLimit": "50.00 GiB",
+          "lifetimeTrafficUsed": "50.00 GiB",
+          "trafficUsedBytes": "53687091200",
+          "trafficLimitBytes": "53687091200",
+          "lifetimeTrafficUsedBytes": "53687091200",
+          "username": "ExpiredDemo",
+          "expiresAt": "2026-12-01T12:00:00.000Z",
+          "isActive": false,
+          "userStatus": "EXPIRED",
+          "trafficLimitStrategy": "NO_RESET"
+        },
+        "links": [],
+        "ssConfLinks": {},
+        "subscriptionUrl": "https://sub.example.com/demo-expired-03"
+      }
+    }
+  }
+}

@@ -75,3 +75,8 @@ bdev:
 fdev:
 	@echo "Running frontend in development mode..."
 	@cd frontend && npm run start:dev
+
+test-animations:
+	@echo "Running automated animation audit against production build..."
+	@AUDIT_PHASE=after node --test tests/animations/animation-audit.test.mjs
+	@node tests/animations/dev-parity.mjs

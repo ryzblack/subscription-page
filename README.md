@@ -43,6 +43,32 @@ docker build -t remnawave-subscription-page-custom:local .
 
 Run `./update.sh --help` for all supported options.
 
+### Automated Animation Verification
+
+Run the Playwright + CDP animation verification suite against the local production build (builds `frontend/dist` first if needed):
+
+```bash
+cd frontend && npm run start:build && cd ..
+AUDIT_PHASE=after node --test tests/animations/animation-audit.test.mjs
+```
+
+Additional verification commands:
+
+```bash
+# Development vs production animation parity check (starts temporary Vite dev server on port 3335)
+node tests/animations/dev-parity.mjs
+
+# High-FPS screencast capture & optional synchronized 2-cycle frame-by-frame comparison
+node tests/animations/frame-compare.mjs
+# (Optionally pass REF_URL=<reference-url> to run live side-by-side silhouette comparison)
+```
+
+Or via Make:
+
+```bash
+make test-animations
+```
+
 ---
 
 # Contributors

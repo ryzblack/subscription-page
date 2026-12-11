@@ -13,8 +13,8 @@
         background var(--bento-dur-fast) var(--bento-ease),
         border-color var(--bento-dur-fast) var(--bento-ease),
         color var(--bento-dur-fast) var(--bento-ease),
-        border-radius var(--bento-dur-fast) var(--bento-ease-back),
-        transform var(--bento-dur-fast) var(--bento-ease);
+        border-radius var(--bento-dur) var(--bento-ease),
+        transform 0.12s var(--bento-ease);
 }
 
 .trigger:hover {
