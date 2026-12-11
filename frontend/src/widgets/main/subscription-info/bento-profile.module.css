@@ -47,6 +47,12 @@
     }
 }
 
+@media (min-width: 1700px) and (min-height: 880px) {
+    .hero {
+        padding: 34px 32px 30px;
+    }
+}
+
 .heroShape {
     position: absolute;
     top: -64px;
@@ -73,7 +79,7 @@
     width: 76px;
     height: 76px;
     flex-shrink: 0;
-    animation: bentoAvatarPop 0.68s var(--bento-ease-back) 140ms both;
+    animation: bentoAvatarPop 0.72s var(--bento-ease-back) 150ms both;
 }
 
 @media (min-width: 1200px) {
@@ -83,10 +89,14 @@
     }
 }
 
-@media (min-width: 1700px) {
+@media (min-width: 1700px) and (min-height: 880px) {
     .avatarWrap {
-        width: 96px;
-        height: 96px;
+        width: 104px;
+        height: 104px;
+    }
+
+    .avatarFace {
+        font-size: 44px;
     }
 }
 
@@ -134,7 +144,6 @@
     gap: 8px;
     min-width: 0;
     flex: 1;
-    animation: bentoSlideRight 0.48s var(--bento-ease) 200ms both;
 }
 
 .username {
@@ -149,6 +158,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     unicode-bidi: plaintext;
+    animation: bentoSlideRight 0.5s var(--bento-ease) 220ms both;
 }
 
 @media (min-width: 900px) {
@@ -171,11 +181,18 @@
     }
 }
 
+@media (min-width: 1700px) and (min-height: 880px) {
+    .username {
+        font-size: 34px;
+        line-height: 40px;
+    }
+}
+
 .statusChip {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 6px 11px;
+    padding: 6px 12px;
     border-radius: 11px;
     background: var(--bento-on-primary-c);
     color: var(--bento-on-primary);
@@ -183,6 +200,17 @@
     font-weight: 700;
     line-height: 1;
     letter-spacing: 0.1px;
+    animation: bentoSlideRight 0.5s var(--bento-ease) 290ms both;
+}
+
+@media (min-width: 1700px) and (min-height: 880px) {
+    .statusChip {
+        height: 36px;
+        padding: 0 16px 0 12px;
+        border-radius: 12px;
+        font-size: 14px;
+        margin-top: 4px;
+    }
 }
 
 .statusChipWarn {
@@ -203,7 +231,7 @@
     flex-direction: column;
     gap: 10px;
     margin-top: auto;
-    animation: bentoFadeIn 0.52s var(--bento-ease) 260ms both;
+    animation: bentoFadeIn 0.55s var(--bento-ease) 360ms both;
 }
 
 .trafficHead {
@@ -264,6 +292,29 @@
     }
 }
 
+@media (min-width: 1700px) and (min-height: 880px) {
+    .trafficLabel {
+        font-size: 14px;
+        line-height: 18px;
+        letter-spacing: 1.3px;
+    }
+
+    .trafficUsed {
+        font-size: 30px;
+        line-height: 34px;
+    }
+
+    .trafficSlash {
+        font-size: 22px;
+        line-height: 26px;
+    }
+
+    .trafficCap {
+        font-size: 36px;
+        line-height: 36px;
+    }
+}
+
 /* Middle 2-Column Info Tiles */
 .tiles {
     display: grid;
@@ -282,18 +333,35 @@
     background: var(--bento-secondary-container);
     color: var(--bento-on-secondary-c);
     min-width: 0;
-    animation: bentoRiseIn 0.48s var(--bento-ease) 150ms both;
+    animation: bentoRiseIn 0.52s var(--bento-ease) 400ms both;
     transition: background var(--bento-dur-fast) var(--bento-ease);
 }
 
 .tile:nth-child(2) {
-    animation-delay: 210ms;
+    animation-delay: 470ms;
 }
 
 @media (min-width: 900px) {
     .tile {
         min-height: 84px;
         padding: 16px 20px;
+    }
+}
+
+@media (min-width: 1700px) and (min-height: 880px) {
+    .tile {
+        min-height: 94px;
+        padding: 22px 24px;
+    }
+
+    .tileLabel {
+        font-size: 12.5px;
+        letter-spacing: 0.9px;
+    }
+
+    .tileValue {
+        font-size: 20px;
+        line-height: 24px;
     }
 }
 
@@ -366,7 +434,7 @@
     border-radius: var(--bento-r-sm) var(--bento-r-sm) var(--bento-r-lg) var(--bento-r-lg);
     overflow: hidden;
     min-width: 0;
-    animation: bentoRiseIn 0.5s var(--bento-ease) 270ms both;
+    animation: bentoRiseIn 0.54s var(--bento-ease) 540ms both;
     transition: background 0.5s var(--bento-ease);
 }
 
@@ -503,4 +571,50 @@
     flex-direction: column;
     gap: var(--bento-gap);
     padding-top: var(--bento-gap);
+}
+
+@media (min-width: 1700px) and (min-height: 880px) {
+    .avatarWrap {
+        width: 104px;
+        height: 104px;
+    }
+
+    .avatarFace {
+        font-size: 44px;
+    }
+
+    .tile {
+        min-height: 94px;
+        padding: 22px 24px;
+    }
+
+    .tileLabel {
+        font-size: 12.5px;
+        letter-spacing: 0.9px;
+    }
+
+    .tileValue {
+        font-size: 20px;
+        line-height: 24px;
+    }
+
+    .expiry {
+        min-height: 104px;
+        padding: 26px 28px;
+    }
+
+    .expiryIcon {
+        width: 52px;
+        height: 52px;
+    }
+
+    .expiryMain {
+        font-size: 21px;
+        line-height: 26px;
+    }
+
+    .expirySub {
+        font-size: 15px;
+        line-height: 20px;
+    }
 }

@@ -145,10 +145,24 @@
 
 .waveFill {
     fill: none;
-    stroke: var(--bento-on-primary-c);
+    stroke: rgba(255, 225, 234, 0.72);
     stroke-width: 3.2;
     stroke-linecap: round;
-    transition: clip-path 0.9s var(--bento-ease);
+    transition: clip-path 1s var(--bento-ease);
+}
+
+.waveClipRect {
+    transition: width 1s var(--bento-ease);
+}
+
+.waveFlowCapped {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    stroke-dasharray: 24 68;
+    opacity: 0.92;
+    animation: bentoWaveDash 5.5s linear infinite;
 }
 
 .waveFillWarn {

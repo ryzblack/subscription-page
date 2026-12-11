@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 import classes from './bento-shapes.module.css'
 
@@ -53,8 +53,8 @@ function interpolatePoints(
     return out
 }
 
-function easeInOutCubic(t: number): number {
-    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+function easeInOutSine(t: number): number {
+    return -(Math.cos(Math.PI * t) - 1) / 2
 }
 
 /**
@@ -92,8 +92,7 @@ function buildRoundedPolygon(sides: number, radius: number, roundness: number, p
 }
 
 // Primary morph targets matching reference (#shMorph):
-// Starts on the exact 12-lobe wavy cookie seal from the user's logo reference,
-// then smoothly cycles through 4-lobe clover, 8-lobe flower, and 6-lobe cookie.
+// Cycles smoothly between 12-lobe cookie, 4-lobe clover, 8-lobe flower, and 6-lobe cookie.
 const MORPH_KEYFRAMES: [number, number][][] = [
     sampleScallopPoints(12, 0.435, 0.498, 0),
     sampleScallopPoints(4, 0.375, 0.498, Math.PI / 4),
@@ -101,17 +100,19 @@ const MORPH_KEYFRAMES: [number, number][][] = [
     sampleScallopPoints(6, 0.415, 0.498, Math.PI / 6)
 ]
 
-// Decorative corner blob morph targets (#bentoFlow & #bentoFlow2)
+// Decorative corner blob morph targets (#bentoFlow & #bentoFlow2) — continuous organic breathing
 const FLOW_KEYFRAMES: [number, number][][] = [
-    sampleScallopPoints(10, 0.41, 0.496, 0),
-    sampleScallopPoints(14, 0.37, 0.496, 0.2),
-    sampleScallopPoints(7, 0.42, 0.496, 0.4)
+    sampleScallopPoints(14, 0.375, 0.498, 0),
+    sampleScallopPoints(8, 0.405, 0.498, 0.35),
+    sampleScallopPoints(11, 0.39, 0.498, 0.15),
+    sampleScallopPoints(6, 0.415, 0.498, 0.5)
 ]
 
 const FLOW2_KEYFRAMES: [number, number][][] = [
-    sampleScallopPoints(5, 0.41, 0.496, 0.3),
-    sampleScallopPoints(8, 0.42, 0.496, 0.1),
-    sampleScallopPoints(4, 0.4, 0.496, Math.PI / 4)
+    sampleScallopPoints(5, 0.4, 0.498, 0.3),
+    sampleScallopPoints(8, 0.415, 0.498, 0.1),
+    sampleScallopPoints(4, 0.385, 0.498, Math.PI / 4),
+    sampleScallopPoints(7, 0.405, 0.498, 0.6)
 ]
 
 // Static wavy cookie clipPath specifically for brand logo (exact photo silhouette)
@@ -143,7 +144,7 @@ function evaluateMorphCycle(
 
     const nextIdx = (idx + 1) % frames.length
     const rawT = Math.min(1, (localMs - holdMs) / transitionMs)
-    const easedT = easeInOutCubic(rawT)
+    const easedT = easeInOutSine(rawT)
     return pointsToSvgPath(interpolatePoints(frames[idx], frames[nextIdx], easedT))
 }
 
@@ -169,21 +170,21 @@ export function BentoShapeDefs() {
             if (morphPathRef.current) {
                 morphPathRef.current.setAttribute(
                     'd',
-                    evaluateMorphCycle(MORPH_KEYFRAMES, elapsed, 2200, 1400)
+                    evaluateMorphCycle(MORPH_KEYFRAMES, elapsed, 1800, 1500)
                 )
             }
 
             if (flowPathRef.current) {
                 flowPathRef.current.setAttribute(
                     'd',
-                    evaluateMorphCycle(FLOW_KEYFRAMES, elapsed + 1200, 3400, 2600)
+                    evaluateMorphCycle(FLOW_KEYFRAMES, elapsed + 400, 350, 3400)
                 )
             }
 
             if (flow2PathRef.current) {
                 flow2PathRef.current.setAttribute(
                     'd',
-                    evaluateMorphCycle(FLOW2_KEYFRAMES, elapsed + 2600, 3800, 2800)
+                    evaluateMorphCycle(FLOW2_KEYFRAMES, elapsed + 1600, 350, 3800)
                 )
             }
 
@@ -247,8 +248,19 @@ interface IBentoTrafficWaveProps {
 }
 
 export function BentoTrafficWave({ isUnlimited, percent }: IBentoTrafficWaveProps) {
+    const clipId = useId()
+    const [revealed, setRevealed] = useState(false)
+
+    useEffect(() => {
+        const raf = window.requestAnimationFrame(() => {
+            setRevealed(true)
+        })
+        return () => window.cancelAnimationFrame(raf)
+    }, [])
+
     const clamped = Math.max(0, Math.min(100, percent))
-    const fillWidth = Math.max(clamped > 0 ? 10 : 0, (clamped / 100) * 240)
+    const targetPercent = revealed ? clamped : 0
+    const fillWidth = Math.max(targetPercent > 0 ? 10 : 0, (targetPercent / 100) * 240)
     const rightInset = `${(100 - (fillWidth / 240) * 100).toFixed(2)}%`
 
     return (
@@ -263,15 +275,33 @@ export function BentoTrafficWave({ isUnlimited, percent }: IBentoTrafficWaveProp
             {isUnlimited ? (
                 <path className={classes.waveFlow} d={WAVE_PATH} />
             ) : (
-                <path
-                    className={clsx(
-                        classes.waveFill,
-                        clamped >= 90 && classes.waveFillCrit,
-                        clamped >= 75 && clamped < 90 && classes.waveFillWarn
-                    )}
-                    d={WAVE_PATH}
-                    style={{ clipPath: `inset(0 ${rightInset} 0 0)` }}
-                />
+                <>
+                    <defs>
+                        <clipPath id={clipId}>
+                            <rect
+                                className={classes.waveClipRect}
+                                height="20"
+                                width={fillWidth}
+                                x="0"
+                                y="0"
+                            />
+                        </clipPath>
+                    </defs>
+                    <path
+                        className={clsx(
+                            classes.waveFill,
+                            clamped >= 90 && classes.waveFillCrit,
+                            clamped >= 75 && clamped < 90 && classes.waveFillWarn
+                        )}
+                        d={WAVE_PATH}
+                        style={{ clipPath: `inset(0 ${rightInset} 0 0)` }}
+                    />
+                    <path
+                        className={classes.waveFlowCapped}
+                        clipPath={`url(#${clipId})`}
+                        d={WAVE_PATH}
+                    />
+                </>
             )}
         </svg>
     )

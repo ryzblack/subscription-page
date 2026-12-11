@@ -3,6 +3,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--bento-gap);
     width: 100%;
+    flex: 1;
 }
 
 .step {
@@ -245,4 +246,36 @@
 
 .toneExtra .stepDesc {
     color: rgba(224, 220, 255, 0.84);
+}
+
+@media (min-width: 1700px) and (min-height: 880px) {
+    .stepsGridMulti {
+        grid-auto-rows: 1fr;
+        gap: var(--bento-gap);
+        min-height: 0;
+    }
+
+    .stepsGridMulti .step {
+        padding: 26px 28px;
+        min-height: 260px;
+    }
+
+    .stepIcon {
+        width: 56px;
+        height: 56px;
+    }
+
+    .stepIconSvg,
+    .stepIconSvg svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .stepTitle {
+        font-size: 22px;
+    }
+
+    .stepDesc {
+        font-size: 16.5px;
+    }
 }

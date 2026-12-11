@@ -28,6 +28,14 @@
     transform: scale(0.96);
 }
 
+@media (min-width: 1700px) and (min-height: 880px) {
+    .trigger {
+        width: 52px;
+        height: 52px;
+        border-radius: 18px;
+    }
+}
+
 .itemActive {
     background: var(--bento-primary-container) !important;
     color: var(--bento-on-primary-c) !important;

@@ -96,7 +96,9 @@ export const CardsBlockRenderer = ({
                             isFullSpanLast && classes.stepFullSpan
                         )}
                         key={index}
-                        style={{ animationDelay: `${index * 55}ms` }}
+                        style={{
+                            animationDelay: `calc(var(--bento-step-base-delay, 0ms) + ${index * 80}ms)`
+                        }}
                     >
                         {meta.shapeClass && (
                             <div

@@ -72,8 +72,9 @@
     }
 }
 
-@media (min-width: 1700px) {
+@media (min-width: 1700px) and (min-height: 880px) {
     :root {
+        --bento-pad-x: 48px;
         --bento-r-lg: 40px;
         --bento-r-sm: 12px;
     }
@@ -262,10 +263,25 @@ body {
     }
 }
 
+@keyframes bentoAppPopIn {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale(0.95);
+    }
+    70% {
+        opacity: 1;
+        transform: translate3d(0, -1.5px, 0) scale(1.012);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
 @keyframes bentoStepIn {
     0% {
         opacity: 0;
-        transform: translate3d(0, 24px, 0) scale(0.965);
+        transform: translate3d(0, 22px, 0) scale(0.97);
     }
     100% {
         opacity: 1;

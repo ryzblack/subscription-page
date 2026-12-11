@@ -47,6 +47,7 @@ export const InstallationGuideConnector = (props: IProps) => {
     const { copy } = useClipboard({ timeout: 2_000 })
     const subscription = useSubscription()
 
+    const [hasInteracted, setHasInteracted] = useState(false)
     const [selectedAppIndex, setSelectedAppIndex] = useState(0)
     const [selectedPlatform, setSelectedPlatform] = useState<TSubscriptionPagePlatformKey>(() => {
         if (platform && hasPlatformApps[platform]) {
@@ -193,6 +194,7 @@ export const InstallationGuideConnector = (props: IProps) => {
                                 key={opt.value}
                                 onClick={() => {
                                     vibrate([80])
+                                    setHasInteracted(true)
                                     setSelectedPlatform(opt.value)
                                     setSelectedAppIndex(0)
                                 }}
@@ -248,9 +250,14 @@ export const InstallationGuideConnector = (props: IProps) => {
                                     key={`${selectedPlatform}-${app.name}-${index}`}
                                     onClick={() => {
                                         vibrate('toggle')
+                                        setHasInteracted(true)
                                         setSelectedAppIndex(index)
                                     }}
-                                    style={{ animationDelay: `${180 + index * 55}ms` }}
+                                    style={{
+                                        animationDelay: hasInteracted
+                                            ? `${index * 45}ms`
+                                            : `${550 + index * 70}ms`
+                                    }}
                                     type="button"
                                 >
                                     <span aria-hidden="true" className={classes.appSel} />
@@ -283,7 +290,10 @@ export const InstallationGuideConnector = (props: IProps) => {
 
                     {selectedApp && (
                         <div
-                            className={classes.stage}
+                            className={clsx(
+                                classes.stage,
+                                hasInteracted ? classes.stageSwitch : classes.stageInitial
+                            )}
                             key={`${selectedPlatform}-${selectedApp.name}-${safeAppIndex}`}
                         >
                             <BlockRenderer

@@ -4,6 +4,8 @@
     gap: 14px;
     width: 100%;
     min-width: 0;
+    flex: 1;
+    min-height: 0;
 }
 
 .installHead {
@@ -11,7 +13,8 @@
     align-items: baseline;
     gap: 10px;
     padding: 0 2px;
-    animation: bentoRiseIn 0.45s var(--bento-ease) 100ms both;
+    flex: none;
+    animation: bentoRiseIn 0.5s var(--bento-ease) 420ms both;
 }
 
 .installTitle {
@@ -29,9 +32,18 @@
     }
 }
 
-@media (min-width: 1700px) {
+@media (min-width: 1700px) and (min-height: 880px) {
+    .install {
+        gap: 12px;
+    }
+
     .installTitle {
-        font-size: 34px;
+        font-size: 36px;
+    }
+
+    .stepCountBadge {
+        font-size: 15px;
+        height: 26px;
     }
 }
 
@@ -58,12 +70,13 @@
     align-items: stretch;
     gap: 4px;
     width: 100%;
+    flex: none;
     overflow-x: auto;
     scrollbar-width: none;
     -ms-overflow-style: none;
     padding-bottom: 2px;
     scroll-snap-type: x proximity;
-    animation: bentoRiseIn 0.48s var(--bento-ease) 150ms both;
+    animation: bentoRiseIn 0.5s var(--bento-ease) 490ms both;
 }
 
 .platTabs::-webkit-scrollbar {
@@ -168,6 +181,13 @@
     }
 }
 
+@media (min-width: 1700px) and (min-height: 880px) {
+    .plat {
+        min-height: 56px;
+        font-size: 15px;
+    }
+}
+
 /* Bento Client Selector Cards */
 .appsGrid {
     display: grid;
@@ -210,7 +230,7 @@
     text-align: start;
     cursor: pointer;
     overflow: hidden;
-    animation: bentoRiseIn 0.46s var(--bento-ease) both;
+    animation: bentoAppPopIn 0.54s var(--bento-ease-back) both;
     transition:
         background var(--bento-dur-fast) var(--bento-ease),
         border-color var(--bento-dur-fast) var(--bento-ease),
@@ -415,6 +435,18 @@
 .stage {
     width: 100%;
     min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.stageInitial {
+    --bento-step-base-delay: 640ms;
+}
+
+.stageSwitch {
+    --bento-step-base-delay: 0ms;
 }
 
 /* Step Action Buttons */
@@ -543,4 +575,33 @@
 .fab:active {
     border-radius: 30px;
     transform: scale(0.96);
+}
+
+@media (min-width: 1700px) and (min-height: 880px) {
+    .appCard {
+        min-height: 104px;
+        padding: 16px 18px;
+    }
+
+    .appBadge {
+        width: 40px;
+        height: 40px;
+    }
+
+    .appBadgeSvg,
+    .appBadgeSvg svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .appName {
+        font-size: 16px;
+    }
+
+    .actionBtn {
+        min-height: 52px;
+        padding: 12px 24px;
+        border-radius: 18px;
+        font-size: 16px;
+    }
 }

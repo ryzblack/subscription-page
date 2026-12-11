@@ -207,3 +207,18 @@
     border-radius: 28px;
     transform: scale(0.97);
 }
+
+@media (min-width: 1700px) and (min-height: 880px) {
+    .btnTonal {
+        height: 52px;
+        padding: 0 26px;
+        border-radius: 18px;
+        font-size: 16px;
+    }
+
+    .btnIcon {
+        width: 52px;
+        height: 52px;
+        border-radius: 18px;
+    }
+}
