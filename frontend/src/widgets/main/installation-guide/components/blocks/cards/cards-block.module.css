@@ -17,7 +17,7 @@
     border: 1px solid var(--bento-border-subtle);
     overflow: hidden;
     min-width: 0;
-    animation: bentoStepIn 0.34s var(--bento-ease) both;
+    animation: bentoStepIn 0.5s cubic-bezier(0.22, 1.15, 0.36, 1) both;
     transition:
         background var(--bento-dur-fast) var(--bento-ease),
         border-color var(--bento-dur-fast) var(--bento-ease);
@@ -110,28 +110,28 @@
 }
 
 .shapeTopRight {
-    top: -58px;
-    right: -42px;
-    width: 170px;
-    height: 170px;
+    top: -54px;
+    right: -38px;
+    width: 180px;
+    height: 180px;
     clip-path: url(#bentoFlow);
-    background: rgba(255, 225, 234, 0.08);
-    animation: bentoSway 22s var(--bento-ease-soft) infinite;
+    background: rgba(255, 225, 234, 0.14);
+    animation: bentoSway 15s var(--bento-ease-soft) infinite;
 }
 
 .toneConnect .shapeTopRight {
-    background: rgba(196, 245, 216, 0.09);
-    animation-duration: 25s;
+    background: rgba(196, 245, 216, 0.15);
+    animation-duration: 17s;
 }
 
 .shapeBottomRight {
-    right: 14px;
-    bottom: -74px;
-    width: 172px;
-    height: 172px;
+    right: 12px;
+    bottom: -70px;
+    width: 182px;
+    height: 182px;
     clip-path: url(#bentoFlow2);
-    background: rgba(255, 225, 234, 0.11);
-    animation: bentoSwayRev 24s var(--bento-ease-soft) infinite;
+    background: rgba(255, 225, 234, 0.16);
+    animation: bentoSwayRev 16s var(--bento-ease-soft) infinite;
 }
 
 /* Organic Step Icon Badges */
@@ -144,6 +144,11 @@
     width: 44px;
     height: 44px;
     flex-shrink: 0;
+    transition: transform var(--bento-dur) var(--bento-ease-back);
+}
+
+.step:hover .stepIcon {
+    transform: scale(1.1) rotate(-8deg);
 }
 
 .stepIconSvg {

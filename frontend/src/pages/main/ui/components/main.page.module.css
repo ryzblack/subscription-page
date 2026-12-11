@@ -31,6 +31,7 @@
     background: rgba(8, 8, 8, 0.72);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
+    animation: bentoTopbarIn 0.48s var(--bento-ease) both;
 }
 
 @media (min-width: 900px) {
@@ -55,24 +56,82 @@
 .brandMark {
     position: relative;
     display: inline-flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: center;
-    width: 42px;
-    height: 42px;
+    gap: 2.5px;
+    width: 38px;
+    height: 38px;
+    padding-bottom: 11px;
     flex-shrink: 0;
-    clip-path: url(#bentoMorph);
-    background: var(--bento-accent);
-    color: var(--bento-bg);
+    clip-path: url(#bentoLogoCookie);
+    background: linear-gradient(140deg, var(--bento-primary), var(--bento-accent));
+    color: var(--bento-on-primary);
     overflow: hidden;
-    transition: transform var(--bento-dur-fast) var(--bento-ease-back);
+    transition: transform var(--bento-dur) var(--bento-ease-back);
+}
+
+@media (min-width: 900px) {
+    .brandMark {
+        width: 42px;
+        height: 42px;
+        gap: 3px;
+        padding-bottom: 12px;
+    }
+}
+
+@media (min-width: 1700px) {
+    .brandMark {
+        width: 48px;
+        height: 48px;
+        gap: 3.5px;
+        padding-bottom: 14px;
+    }
 }
 
 .brandMark:hover {
-    transform: scale(1.06) rotate(-4deg);
+    transform: scale(1.08) rotate(-6deg);
 }
 
 .brandMarkCustom {
-    background: var(--bento-surface-hi);
+    padding: 0;
+    align-items: center;
+    background: var(--bento-bg);
+}
+
+.eqBar {
+    display: block;
+    width: 2.5px;
+    height: 14px;
+    border-radius: 2px;
+    background: var(--bento-on-primary);
+    transform-origin: center bottom;
+    animation: bentoEqualizer 1.1s ease-in-out infinite;
+}
+
+@media (min-width: 900px) {
+    .eqBar {
+        width: 3px;
+        height: 15px;
+    }
+}
+
+@media (min-width: 1700px) {
+    .eqBar {
+        width: 3.5px;
+        height: 17px;
+    }
+}
+
+.eqBar:nth-child(2) {
+    animation-delay: 0.18s;
+}
+
+.eqBar:nth-child(3) {
+    animation-delay: 0.36s;
+}
+
+.eqBar:nth-child(4) {
+    animation-delay: 0.54s;
 }
 
 .brandLogoImg {

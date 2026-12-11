@@ -21,6 +21,7 @@
     overflow: hidden;
     flex: 1 0 auto;
     min-height: 204px;
+    animation: bentoRiseIn 0.56s var(--bento-ease) 50ms both;
     transition: background var(--bento-dur) var(--bento-ease);
 }
 
@@ -48,14 +49,14 @@
 
 .heroShape {
     position: absolute;
-    top: -68px;
-    right: -56px;
-    width: 200px;
-    height: 200px;
+    top: -64px;
+    right: -52px;
+    width: 210px;
+    height: 210px;
     clip-path: url(#bentoFlow);
-    background: rgba(255, 158, 184, 0.16);
+    background: rgba(255, 158, 184, 0.22);
     pointer-events: none;
-    animation: bentoSway 20s var(--bento-ease-soft) infinite;
+    animation: bentoSway 14s var(--bento-ease-soft) infinite;
 }
 
 .heroTop {
@@ -69,22 +70,23 @@
 
 .avatarWrap {
     position: relative;
-    width: 68px;
-    height: 68px;
+    width: 76px;
+    height: 76px;
     flex-shrink: 0;
+    animation: bentoAvatarPop 0.68s var(--bento-ease-back) 140ms both;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1200px) {
     .avatarWrap {
-        width: 76px;
-        height: 76px;
+        width: 84px;
+        height: 84px;
     }
 }
 
 @media (min-width: 1700px) {
     .avatarWrap {
-        width: 84px;
-        height: 84px;
+        width: 96px;
+        height: 96px;
     }
 }
 
@@ -92,8 +94,8 @@
     position: absolute;
     inset: -9px;
     clip-path: url(#bentoMorph);
-    background: rgba(255, 225, 234, 0.22);
-    animation: bentoPulse 6s ease-in-out infinite;
+    background: rgba(255, 225, 234, 0.24);
+    animation: bentoPulse 4.5s ease-in-out infinite;
     pointer-events: none;
 }
 
@@ -108,15 +110,20 @@
     clip-path: url(#bentoMorph);
     background: var(--bento-on-primary-c);
     color: var(--bento-on-primary);
-    font-size: 30px;
+    font-size: 31px;
     font-weight: 700;
     line-height: 1;
     user-select: none;
+    transition: transform var(--bento-dur) var(--bento-ease-back);
+}
+
+.avatarWrap:hover .avatarFace {
+    transform: scale(1.06) rotate(-5deg);
 }
 
 @media (min-width: 900px) {
     .avatarFace {
-        font-size: 35px;
+        font-size: 36px;
     }
 }
 
@@ -127,6 +134,7 @@
     gap: 8px;
     min-width: 0;
     flex: 1;
+    animation: bentoSlideRight 0.48s var(--bento-ease) 200ms both;
 }
 
 .username {
@@ -195,6 +203,7 @@
     flex-direction: column;
     gap: 10px;
     margin-top: auto;
+    animation: bentoFadeIn 0.52s var(--bento-ease) 260ms both;
 }
 
 .trafficHead {
@@ -273,7 +282,12 @@
     background: var(--bento-secondary-container);
     color: var(--bento-on-secondary-c);
     min-width: 0;
+    animation: bentoRiseIn 0.48s var(--bento-ease) 150ms both;
     transition: background var(--bento-dur-fast) var(--bento-ease);
+}
+
+.tile:nth-child(2) {
+    animation-delay: 210ms;
 }
 
 @media (min-width: 900px) {
@@ -352,6 +366,8 @@
     border-radius: var(--bento-r-sm) var(--bento-r-sm) var(--bento-r-lg) var(--bento-r-lg);
     overflow: hidden;
     min-width: 0;
+    animation: bentoRiseIn 0.5s var(--bento-ease) 270ms both;
+    transition: background 0.5s var(--bento-ease);
 }
 
 @media (min-width: 900px) {
@@ -365,20 +381,20 @@
     position: absolute;
     right: -36px;
     bottom: -64px;
-    width: 172px;
-    height: 172px;
+    width: 180px;
+    height: 180px;
     clip-path: url(#bentoFlow2);
-    background: rgba(196, 245, 216, 0.14);
+    background: rgba(196, 245, 216, 0.18);
     pointer-events: none;
-    animation: bentoSwayRev 21s var(--bento-ease-soft) infinite;
+    animation: bentoSwayRev 15s var(--bento-ease-soft) infinite;
 }
 
 .toneWarn .expiryShape {
-    background: rgba(255, 224, 194, 0.14);
+    background: rgba(255, 224, 194, 0.18);
 }
 
 .toneCrit .expiryShape {
-    background: rgba(255, 217, 222, 0.14);
+    background: rgba(255, 217, 222, 0.18);
 }
 
 .expiryIcon {
@@ -393,6 +409,14 @@
     clip-path: url(#bentoGem);
     background: var(--bento-on-ok-c);
     color: var(--bento-ok-ink);
+    transition:
+        background 0.5s var(--bento-ease),
+        color 0.5s var(--bento-ease),
+        transform var(--bento-dur) var(--bento-ease-back);
+}
+
+.expiry:hover .expiryIcon {
+    transform: scale(1.08) rotate(12deg);
 }
 
 .toneWarn .expiryIcon {

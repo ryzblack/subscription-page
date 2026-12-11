@@ -126,6 +126,7 @@
     border-radius: 34px !important;
     box-shadow: 0 28px 72px rgba(0, 0, 0, 0.82) !important;
     padding: 8px;
+    animation: bentoSheetIn 0.38s var(--bento-ease-back) both;
 }
 
 .modalHeader {

@@ -14,7 +14,7 @@ import {
 import clsx from 'clsx'
 import { useState } from 'react'
 
-import { Page, RemnawaveLogo } from '@shared/ui'
+import { Page } from '@shared/ui'
 import { LanguagePicker } from '@shared/ui/language-picker/language-picker.shared'
 
 import { useAppConfig, useAppConfigStoreActions, useCurrentLang } from '@entities/app-config-store'
@@ -89,7 +89,12 @@ export const MainPageComponent = ({ isMobile, platform }: IMainPageComponentProp
                                     src={config.brandingSettings.logoUrl}
                                 />
                             ) : (
-                                <RemnawaveLogo c="#080808" size={24} />
+                                <>
+                                    <i aria-hidden="true" className={classes.eqBar} />
+                                    <i aria-hidden="true" className={classes.eqBar} />
+                                    <i aria-hidden="true" className={classes.eqBar} />
+                                    <i aria-hidden="true" className={classes.eqBar} />
+                                </>
                             )}
                         </div>
                         <h1 className={classes.brandName}>{brandName}</h1>

@@ -250,8 +250,10 @@ export const InstallationGuideConnector = (props: IProps) => {
                                         vibrate('toggle')
                                         setSelectedAppIndex(index)
                                     }}
+                                    style={{ animationDelay: `${180 + index * 55}ms` }}
                                     type="button"
                                 >
+                                    <span aria-hidden="true" className={classes.appSel} />
                                     {app.featured && (
                                         <span aria-hidden="true" className={classes.featuredDot} />
                                     )}

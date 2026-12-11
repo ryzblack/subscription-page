@@ -145,14 +145,14 @@ body {
     -webkit-backdrop-filter: blur(8px);
 }
 
-/* Keyframes matching reference motion language */
+/* Keyframes matching reference motion language (1:1 Cuffy M3 Expressive choreography) */
 @keyframes bentoFloatA {
     0%,
     100% {
         transform: translate3d(0, 0, 0) rotate(0deg);
     }
     50% {
-        transform: translate3d(34px, -28px, 0) rotate(14deg);
+        transform: translate3d(42px, -34px, 0) rotate(14deg);
     }
 }
 
@@ -162,27 +162,27 @@ body {
         transform: translate3d(0, 0, 0) rotate(0deg);
     }
     50% {
-        transform: translate3d(-40px, 26px, 0) rotate(-16deg);
+        transform: translate3d(-46px, 30px, 0) rotate(-16deg);
     }
 }
 
 @keyframes bentoSway {
     0%,
     100% {
-        transform: rotate(-8deg) scale(0.97);
+        transform: rotate(-10deg) scale(0.95);
     }
     50% {
-        transform: rotate(9deg) scale(1.05);
+        transform: rotate(12deg) scale(1.07);
     }
 }
 
 @keyframes bentoSwayRev {
     0%,
     100% {
-        transform: rotate(7deg) scale(1.05);
+        transform: rotate(10deg) scale(1.07);
     }
     50% {
-        transform: rotate(-10deg) scale(0.95);
+        transform: rotate(-12deg) scale(0.94);
     }
 }
 
@@ -193,8 +193,8 @@ body {
         transform: scale(1);
     }
     50% {
-        opacity: 0.85;
-        transform: scale(1.08);
+        opacity: 0.88;
+        transform: scale(1.09);
     }
 }
 
@@ -204,12 +204,85 @@ body {
     }
 }
 
-@keyframes bentoStepIn {
+@keyframes bentoEqualizer {
+    0%,
+    100% {
+        transform: scaleY(0.32);
+    }
+    50% {
+        transform: scaleY(1);
+    }
+}
+
+@keyframes bentoTopbarIn {
     from {
         opacity: 0;
-        transform: translate3d(0, 12px, 0) scale(0.985);
+        transform: translate3d(0, -14px, 0);
     }
     to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes bentoRiseIn {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 22px, 0) scale(0.975);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes bentoAvatarPop {
+    0% {
+        opacity: 0;
+        transform: rotate(-16deg) scale(0.48);
+    }
+    70% {
+        opacity: 1;
+        transform: rotate(2deg) scale(1.05);
+    }
+    100% {
+        opacity: 1;
+        transform: rotate(0deg) scale(1);
+    }
+}
+
+@keyframes bentoSlideRight {
+    from {
+        opacity: 0;
+        transform: translate3d(-14px, 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes bentoStepIn {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 24px, 0) scale(0.965);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes bentoSheetIn {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 28px, 0) scale(0.93);
+    }
+    72% {
+        opacity: 1;
+        transform: translate3d(0, -3px, 0) scale(1.012);
+    }
+    100% {
         opacity: 1;
         transform: translate3d(0, 0, 0) scale(1);
     }
@@ -218,7 +291,7 @@ body {
 @keyframes bentoFadeIn {
     from {
         opacity: 0;
-        transform: translate3d(0, 8px, 0);
+        transform: translate3d(0, 10px, 0);
     }
     to {
         opacity: 1;

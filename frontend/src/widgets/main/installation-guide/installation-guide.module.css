@@ -11,6 +11,7 @@
     align-items: baseline;
     gap: 10px;
     padding: 0 2px;
+    animation: bentoRiseIn 0.45s var(--bento-ease) 100ms both;
 }
 
 .installTitle {
@@ -62,6 +63,7 @@
     -ms-overflow-style: none;
     padding-bottom: 2px;
     scroll-snap-type: x proximity;
+    animation: bentoRiseIn 0.48s var(--bento-ease) 150ms both;
 }
 
 .platTabs::-webkit-scrollbar {
@@ -208,11 +210,27 @@
     text-align: start;
     cursor: pointer;
     overflow: hidden;
+    animation: bentoRiseIn 0.46s var(--bento-ease) both;
     transition:
         background var(--bento-dur-fast) var(--bento-ease),
         border-color var(--bento-dur-fast) var(--bento-ease),
-        box-shadow var(--bento-dur-fast) var(--bento-ease),
-        transform var(--bento-dur-fast) var(--bento-ease);
+        border-radius var(--bento-dur) var(--bento-ease-back),
+        transform 0.14s var(--bento-ease);
+}
+
+.appSel {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    background: var(--bento-primary-container);
+    box-shadow: inset 0 0 0 2px var(--bento-primary);
+    opacity: 0;
+    transform: scale(0.9);
+    pointer-events: none;
+    transition:
+        opacity 0.24s var(--bento-ease),
+        transform 0.34s var(--bento-ease-back);
 }
 
 .appCard:hover {
@@ -220,15 +238,22 @@
     border-color: var(--bento-border-pink);
 }
 
+.appCard:hover .appBadge {
+    transform: scale(1.1) rotate(-6deg);
+}
+
 .appCard:active {
-    transform: scale(0.98);
+    transform: scale(0.985);
 }
 
 .appCardActive,
 .appCardActive:hover {
-    background: var(--bento-primary-container);
     border-color: transparent;
-    box-shadow: inset 0 0 0 2px var(--bento-primary);
+}
+
+.appCardActive .appSel {
+    opacity: 1;
+    transform: none;
 }
 
 /* Segmented outer corners on mobile 2-col grid */
@@ -301,6 +326,7 @@
 
 .appBadge {
     position: relative;
+    z-index: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -312,7 +338,7 @@
     color: var(--bento-on-surface);
     transition:
         background var(--bento-dur-fast) var(--bento-ease),
-        transform var(--bento-dur-fast) var(--bento-ease-back);
+        transform var(--bento-dur) var(--bento-ease-back);
 }
 
 .appBadgeTone0 {
@@ -372,6 +398,7 @@
     position: absolute;
     top: 10px;
     inset-inline-end: 10px;
+    z-index: 2;
     width: 7px;
     height: 7px;
     border-radius: 50%;

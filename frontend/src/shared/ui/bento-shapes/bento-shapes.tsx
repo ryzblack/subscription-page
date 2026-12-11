@@ -1,31 +1,60 @@
 import clsx from 'clsx'
+import { useEffect, useRef } from 'react'
 
 import classes from './bento-shapes.module.css'
 
 const WAVE_PATH =
     'M0 10 Q6 1 12 10 T24 10 T36 10 T48 10 T60 10 T72 10 T84 10 T96 10 T108 10 T120 10 T132 10 T144 10 T156 10 T168 10 T180 10 T192 10 T204 10 T216 10 T228 10 T240 10'
 
-/**
- * Generates a normalized (0..1) scalloped organic SVG path for objectBoundingBox clipPaths.
- */
-function buildScallopPath(lobes: number, innerR: number, outerR: number, phase = 0): string {
-    const steps = lobes * 12
-    const pts: [number, number][] = []
+const MORPH_SAMPLES = 96
 
-    for (let i = 0; i < steps; i++) {
-        const angle = (i / steps) * Math.PI * 2 + phase
+/**
+ * Samples polar coordinates for a normalized (0..1) scalloped shape with fixed point count
+ * so any two shapes can be smoothly interpolated 1:1 in real time.
+ */
+function sampleScallopPoints(
+    lobes: number,
+    innerR: number,
+    outerR: number,
+    phase = 0,
+    samples = MORPH_SAMPLES
+): [number, number][] {
+    const pts: [number, number][] = []
+    for (let i = 0; i < samples; i++) {
+        const angle = (i / samples) * Math.PI * 2
         const wave = 0.5 + 0.5 * Math.cos(lobes * (angle - phase))
         const r = innerR + (outerR - innerR) * wave
-        const x = 0.5 + r * Math.cos(angle)
-        const y = 0.5 + r * Math.sin(angle)
-        pts.push([Number(x.toFixed(4)), Number(y.toFixed(4))])
+        pts.push([0.5 + r * Math.cos(angle), 0.5 + r * Math.sin(angle)])
     }
+    return pts
+}
 
+function pointsToSvgPath(pts: [number, number][]): string {
     if (pts.length === 0) return ''
-    return `M ${pts[0][0]} ${pts[0][1]} ${pts
-        .slice(1)
-        .map(([x, y]) => `L ${x} ${y}`)
-        .join(' ')} Z`
+    let d = `M ${pts[0][0].toFixed(4)} ${pts[0][1].toFixed(4)}`
+    for (let i = 1; i < pts.length; i++) {
+        d += ` L ${pts[i][0].toFixed(4)} ${pts[i][1].toFixed(4)}`
+    }
+    return `${d} Z`
+}
+
+function interpolatePoints(
+    from: [number, number][],
+    to: [number, number][],
+    t: number
+): [number, number][] {
+    const out: [number, number][] = []
+    for (let i = 0; i < from.length; i++) {
+        out.push([
+            from[i][0] + (to[i][0] - from[i][0]) * t,
+            from[i][1] + (to[i][1] - from[i][1]) * t
+        ])
+    }
+    return out
+}
+
+function easeInOutCubic(t: number): number {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
 }
 
 /**
@@ -62,27 +91,123 @@ function buildRoundedPolygon(sides: number, radius: number, roundness: number, p
     return `${parts.join(' ')} Z`
 }
 
-const PATH_MORPH = buildScallopPath(4, 0.365, 0.495, Math.PI / 4)
-const PATH_FLOW = buildScallopPath(10, 0.42, 0.495, 0)
-const PATH_FLOW2 = buildScallopPath(5, 0.41, 0.495, 0.3)
-const PATH_CLOVER = buildScallopPath(4, 0.39, 0.495, Math.PI / 4)
-const PATH_FLOWER = buildScallopPath(8, 0.35, 0.495, 0)
-const PATH_PUFFY = buildScallopPath(4, 0.34, 0.495, 0)
-const PATH_SUNNY = buildScallopPath(12, 0.37, 0.495, 0)
+// Primary morph targets matching reference (#shMorph):
+// Starts on the exact 12-lobe wavy cookie seal from the user's logo reference,
+// then smoothly cycles through 4-lobe clover, 8-lobe flower, and 6-lobe cookie.
+const MORPH_KEYFRAMES: [number, number][][] = [
+    sampleScallopPoints(12, 0.435, 0.498, 0),
+    sampleScallopPoints(4, 0.375, 0.498, Math.PI / 4),
+    sampleScallopPoints(8, 0.405, 0.498, 0),
+    sampleScallopPoints(6, 0.415, 0.498, Math.PI / 6)
+]
+
+// Decorative corner blob morph targets (#bentoFlow & #bentoFlow2)
+const FLOW_KEYFRAMES: [number, number][][] = [
+    sampleScallopPoints(10, 0.41, 0.496, 0),
+    sampleScallopPoints(14, 0.37, 0.496, 0.2),
+    sampleScallopPoints(7, 0.42, 0.496, 0.4)
+]
+
+const FLOW2_KEYFRAMES: [number, number][][] = [
+    sampleScallopPoints(5, 0.41, 0.496, 0.3),
+    sampleScallopPoints(8, 0.42, 0.496, 0.1),
+    sampleScallopPoints(4, 0.4, 0.496, Math.PI / 4)
+]
+
+// Static wavy cookie clipPath specifically for brand logo (exact photo silhouette)
+const PATH_LOGO_COOKIE = pointsToSvgPath(sampleScallopPoints(10, 0.425, 0.498, 0))
+const PATH_MORPH_INIT = pointsToSvgPath(MORPH_KEYFRAMES[0])
+const PATH_FLOW_INIT = pointsToSvgPath(FLOW_KEYFRAMES[0])
+const PATH_FLOW2_INIT = pointsToSvgPath(FLOW2_KEYFRAMES[0])
+const PATH_CLOVER = pointsToSvgPath(sampleScallopPoints(4, 0.39, 0.495, Math.PI / 4))
+const PATH_FLOWER = pointsToSvgPath(sampleScallopPoints(8, 0.35, 0.495, 0))
+const PATH_PUFFY = pointsToSvgPath(sampleScallopPoints(4, 0.34, 0.495, 0))
+const PATH_SUNNY = pointsToSvgPath(sampleScallopPoints(12, 0.37, 0.495, 0))
 const PATH_GEM = buildRoundedPolygon(6, 0.49, 0.24, 0)
 
+function evaluateMorphCycle(
+    frames: [number, number][][],
+    elapsedMs: number,
+    holdMs: number,
+    transitionMs: number
+): string {
+    const stepMs = holdMs + transitionMs
+    const totalMs = stepMs * frames.length
+    const pos = ((elapsedMs % totalMs) + totalMs) % totalMs
+    const idx = Math.floor(pos / stepMs)
+    const localMs = pos - idx * stepMs
+
+    if (localMs <= holdMs) {
+        return pointsToSvgPath(frames[idx])
+    }
+
+    const nextIdx = (idx + 1) % frames.length
+    const rawT = Math.min(1, (localMs - holdMs) / transitionMs)
+    const easedT = easeInOutCubic(rawT)
+    return pointsToSvgPath(interpolatePoints(frames[idx], frames[nextIdx], easedT))
+}
+
 export function BentoShapeDefs() {
+    const morphPathRef = useRef<SVGPathElement | null>(null)
+    const flowPathRef = useRef<SVGPathElement | null>(null)
+    const flow2PathRef = useRef<SVGPathElement | null>(null)
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+        if (reducedMotion.matches) return
+
+        let rafId = 0
+        let start: number | null = null
+
+        const tick = (now: number) => {
+            if (start === null) {
+                start = now
+            }
+            const elapsed = Math.max(0, now - start)
+
+            if (morphPathRef.current) {
+                morphPathRef.current.setAttribute(
+                    'd',
+                    evaluateMorphCycle(MORPH_KEYFRAMES, elapsed, 2200, 1400)
+                )
+            }
+
+            if (flowPathRef.current) {
+                flowPathRef.current.setAttribute(
+                    'd',
+                    evaluateMorphCycle(FLOW_KEYFRAMES, elapsed + 1200, 3400, 2600)
+                )
+            }
+
+            if (flow2PathRef.current) {
+                flow2PathRef.current.setAttribute(
+                    'd',
+                    evaluateMorphCycle(FLOW2_KEYFRAMES, elapsed + 2600, 3800, 2800)
+                )
+            }
+
+            rafId = window.requestAnimationFrame(tick)
+        }
+
+        rafId = window.requestAnimationFrame(tick)
+        return () => window.cancelAnimationFrame(rafId)
+    }, [])
+
     return (
         <svg aria-hidden="true" className={classes.defsSvg} focusable="false">
             <defs>
+                <clipPath clipPathUnits="objectBoundingBox" id="bentoLogoCookie">
+                    <path d={PATH_LOGO_COOKIE} />
+                </clipPath>
                 <clipPath clipPathUnits="objectBoundingBox" id="bentoMorph">
-                    <path d={PATH_MORPH} />
+                    <path d={PATH_MORPH_INIT} ref={morphPathRef} />
                 </clipPath>
                 <clipPath clipPathUnits="objectBoundingBox" id="bentoFlow">
-                    <path d={PATH_FLOW} />
+                    <path d={PATH_FLOW_INIT} ref={flowPathRef} />
                 </clipPath>
                 <clipPath clipPathUnits="objectBoundingBox" id="bentoFlow2">
-                    <path d={PATH_FLOW2} />
+                    <path d={PATH_FLOW2_INIT} ref={flow2PathRef} />
                 </clipPath>
                 <clipPath clipPathUnits="objectBoundingBox" id="bentoClover">
                     <path d={PATH_CLOVER} />
