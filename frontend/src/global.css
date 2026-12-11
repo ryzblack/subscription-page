@@ -146,14 +146,14 @@ body {
     -webkit-backdrop-filter: blur(8px);
 }
 
-/* Keyframes matching reference motion language (1:1 Cuffy M3 Expressive choreography) */
+/* Keyframes matching reference motion language verbatim (Cuffy M3 Expressive) */
 @keyframes bentoFloatA {
     0%,
     100% {
         transform: translate3d(0, 0, 0) rotate(0deg);
     }
     50% {
-        transform: translate3d(42px, -34px, 0) rotate(14deg);
+        transform: translate3d(34px, -28px, 0) rotate(14deg);
     }
 }
 
@@ -163,27 +163,27 @@ body {
         transform: translate3d(0, 0, 0) rotate(0deg);
     }
     50% {
-        transform: translate3d(-46px, 30px, 0) rotate(-16deg);
+        transform: translate3d(-40px, 26px, 0) rotate(-16deg);
     }
 }
 
 @keyframes bentoSway {
     0%,
     100% {
-        transform: rotate(-10deg) scale(0.95);
+        transform: rotate(-8deg) scale(0.97);
     }
     50% {
-        transform: rotate(12deg) scale(1.07);
+        transform: rotate(9deg) scale(1.05);
     }
 }
 
 @keyframes bentoSwayRev {
     0%,
     100% {
-        transform: rotate(10deg) scale(1.07);
+        transform: rotate(7deg) scale(1.05);
     }
     50% {
-        transform: rotate(-12deg) scale(0.94);
+        transform: rotate(-10deg) scale(0.95);
     }
 }
 
@@ -194,8 +194,8 @@ body {
         transform: scale(1);
     }
     50% {
-        opacity: 0.88;
-        transform: scale(1.09);
+        opacity: 0.85;
+        transform: scale(1.07);
     }
 }
 

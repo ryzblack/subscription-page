@@ -196,15 +196,16 @@
 @media (min-width: 900px) {
     .shell {
         grid-template-columns: 330px minmax(0, 1fr);
-        gap: 18px;
-        padding-top: 16px;
+        gap: 16px;
+        padding-top: 24px;
+        align-items: stretch;
     }
 }
 
 @media (min-width: 1200px) {
     .shell {
-        grid-template-columns: 372px minmax(0, 1fr);
-        gap: 22px;
+        grid-template-columns: 392px minmax(0, 1fr);
+        gap: 20px;
         align-items: stretch;
     }
 }

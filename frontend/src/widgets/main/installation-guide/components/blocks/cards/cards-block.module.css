@@ -111,28 +111,30 @@
 }
 
 .shapeTopRight {
-    top: -54px;
-    right: -38px;
-    width: 180px;
-    height: 180px;
+    top: -60px;
+    right: -40px;
+    width: 170px;
+    height: 170px;
     clip-path: url(#bentoFlow);
-    background: rgba(255, 225, 234, 0.14);
-    animation: bentoSway 15s var(--bento-ease-soft) infinite;
+    background: rgba(255, 217, 226, 0.11);
+    animation: bentoSway 22s var(--bento-ease-soft) infinite;
 }
 
 .toneConnect .shapeTopRight {
-    background: rgba(196, 245, 216, 0.15);
-    animation-duration: 17s;
+    top: -70px;
+    right: -30px;
+    background: rgba(196, 245, 216, 0.11);
+    animation-duration: 25s;
 }
 
 .shapeBottomRight {
-    right: 12px;
-    bottom: -70px;
-    width: 182px;
-    height: 182px;
+    right: 20px;
+    bottom: -80px;
+    width: 170px;
+    height: 170px;
     clip-path: url(#bentoFlow2);
-    background: rgba(255, 225, 234, 0.16);
-    animation: bentoSwayRev 16s var(--bento-ease-soft) infinite;
+    background: rgba(255, 217, 226, 0.13);
+    animation: bentoSwayRev 24s var(--bento-ease-soft) infinite;
 }
 
 /* Organic Step Icon Badges */
@@ -142,14 +144,16 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
+    width: 46px;
+    height: 46px;
     flex-shrink: 0;
-    transition: transform var(--bento-dur) var(--bento-ease-back);
 }
 
-.step:hover .stepIcon {
-    transform: scale(1.1) rotate(-8deg);
+@media (min-width: 900px) {
+    .stepIcon {
+        width: 54px;
+        height: 54px;
+    }
 }
 
 .stepIconSvg {

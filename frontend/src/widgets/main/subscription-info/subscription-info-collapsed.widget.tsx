@@ -5,5 +5,5 @@ interface IProps {
 }
 
 export const SubscriptionInfoCollapsedWidget = ({ isMobile: _ }: IProps) => {
-    return <BentoProfileWidget collapsible />
+    return <BentoProfileWidget />
 }

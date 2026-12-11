@@ -91,28 +91,54 @@ function buildRoundedPolygon(sides: number, radius: number, roundness: number, p
     return `${parts.join(' ')} Z`
 }
 
-// Primary morph targets matching reference (#shMorph):
-// Cycles smoothly between 12-lobe cookie, 4-lobe clover, 8-lobe flower, and 6-lobe cookie.
+/**
+ * Samples polar coordinates for a soft rounded squircle / pillow shape (0..1)
+ * matching Cuffy's middle #shMorph cushion phase.
+ */
+function sampleSquirclePoints(
+    radius: number,
+    exponent: number,
+    tilt = 0,
+    samples = MORPH_SAMPLES
+): [number, number][] {
+    const pts: [number, number][] = []
+    for (let i = 0; i < samples; i++) {
+        const angle = (i / samples) * Math.PI * 2
+        const a = angle - tilt
+        const c = Math.cos(a)
+        const s = Math.sin(a)
+        const r =
+            radius /
+            Math.pow(
+                Math.pow(Math.abs(c), exponent) + Math.pow(Math.abs(s), exponent),
+                1 / exponent
+            )
+        pts.push([0.5 + r * Math.cos(angle), 0.5 + r * Math.sin(angle)])
+    }
+    return pts
+}
+
+// Primary morph targets matching Cuffy's exact ~12s 3-shape #shMorph cycle:
+// 1) 4-lobe rounded quatrefoil / clover (0..3.3s)
+// 2) Soft rounded cushion squircle (4.5..6.8s)
+// 3) 12-lobe wavy scalloped cookie (8.0..10.6s)
 const MORPH_KEYFRAMES: [number, number][][] = [
-    sampleScallopPoints(12, 0.435, 0.498, 0),
-    sampleScallopPoints(4, 0.375, 0.498, Math.PI / 4),
-    sampleScallopPoints(8, 0.405, 0.498, 0),
-    sampleScallopPoints(6, 0.415, 0.498, Math.PI / 6)
+    sampleScallopPoints(4, 0.385, 0.498, Math.PI / 4),
+    sampleSquirclePoints(0.465, 3.6, 0.14),
+    sampleScallopPoints(12, 0.435, 0.498, 0)
 ]
 
-// Decorative corner blob morph targets (#bentoFlow & #bentoFlow2) — continuous organic breathing
+// Decorative corner blob morph targets (#bentoFlow & #bentoFlow2) — exact organic silhouettes
 const FLOW_KEYFRAMES: [number, number][][] = [
     sampleScallopPoints(14, 0.375, 0.498, 0),
     sampleScallopPoints(8, 0.405, 0.498, 0.35),
-    sampleScallopPoints(11, 0.39, 0.498, 0.15),
-    sampleScallopPoints(6, 0.415, 0.498, 0.5)
+    sampleScallopPoints(11, 0.39, 0.498, 0.15)
 ]
 
 const FLOW2_KEYFRAMES: [number, number][][] = [
-    sampleScallopPoints(5, 0.4, 0.498, 0.3),
-    sampleScallopPoints(8, 0.415, 0.498, 0.1),
-    sampleScallopPoints(4, 0.385, 0.498, Math.PI / 4),
-    sampleScallopPoints(7, 0.405, 0.498, 0.6)
+    sampleScallopPoints(5, 0.405, 0.498, 0.3),
+    sampleScallopPoints(4, 0.39, 0.498, Math.PI / 4),
+    sampleScallopPoints(6, 0.415, 0.498, 0.15)
 ]
 
 // Static wavy cookie clipPath specifically for brand logo (exact photo silhouette)
@@ -170,21 +196,21 @@ export function BentoShapeDefs() {
             if (morphPathRef.current) {
                 morphPathRef.current.setAttribute(
                     'd',
-                    evaluateMorphCycle(MORPH_KEYFRAMES, elapsed, 1800, 1500)
+                    evaluateMorphCycle(MORPH_KEYFRAMES, elapsed, 2600, 1400)
                 )
             }
 
             if (flowPathRef.current) {
                 flowPathRef.current.setAttribute(
                     'd',
-                    evaluateMorphCycle(FLOW_KEYFRAMES, elapsed + 400, 350, 3400)
+                    evaluateMorphCycle(FLOW_KEYFRAMES, elapsed + 500, 1400, 3200)
                 )
             }
 
             if (flow2PathRef.current) {
                 flow2PathRef.current.setAttribute(
                     'd',
-                    evaluateMorphCycle(FLOW2_KEYFRAMES, elapsed + 1600, 350, 3800)
+                    evaluateMorphCycle(FLOW2_KEYFRAMES, elapsed + 1800, 1600, 3400)
                 )
             }
 

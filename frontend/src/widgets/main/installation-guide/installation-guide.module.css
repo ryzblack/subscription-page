@@ -68,7 +68,7 @@
 .platTabs {
     display: flex;
     align-items: stretch;
-    gap: 4px;
+    gap: 3px;
     width: 100%;
     flex: none;
     overflow-x: auto;
@@ -126,21 +126,20 @@
 }
 
 .plat:hover {
-    background: var(--bento-surface-hi);
+    background: var(--bento-surface-hi2);
     color: var(--bento-on-surface);
     border-radius: 20px;
 }
 
 .plat:active {
     border-radius: 22px;
-    transform: scale(0.97);
 }
 
 .platActive,
 .platActive:hover {
     background: var(--bento-primary-container);
     border-color: rgba(255, 158, 184, 0.25);
-    color: var(--bento-on-surface);
+    color: var(--bento-on-primary-c);
     font-weight: 700;
 }
 
@@ -256,10 +255,6 @@
 .appCard:hover {
     background: var(--bento-surface-hi);
     border-color: var(--bento-border-pink);
-}
-
-.appCard:hover .appBadge {
-    transform: scale(1.1) rotate(-6deg);
 }
 
 .appCard:active {

@@ -1,68 +1,40 @@
 .side {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--bento-gap);
     width: 100%;
     height: 100%;
     min-width: 0;
+    min-height: 0;
 }
 
-/* Top Hero Profile Card */
+/* Top Hero Profile Card — stretches proportionally to match Setup column height */
 .hero {
     position: relative;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 24px;
-    padding: 22px 20px 18px;
+    padding: 24px 22px 22px;
     border-radius: var(--bento-r-lg) var(--bento-r-lg) var(--bento-r-sm) var(--bento-r-sm);
     background: var(--bento-primary-container);
     color: var(--bento-on-primary-c);
     overflow: hidden;
-    flex: 1 0 auto;
-    min-height: 204px;
+    flex: 1 1 auto;
     animation: bentoRiseIn 0.56s var(--bento-ease) 50ms both;
     transition: background var(--bento-dur) var(--bento-ease);
 }
 
-.heroCollapsed {
-    flex: 0 0 auto;
-    min-height: 210px;
-}
-
-.heroCollapsedOnly {
-    border-radius: var(--bento-r-lg);
-}
-
-@media (min-width: 900px) {
-    .hero {
-        padding: 26px 24px 22px;
-        min-height: 236px;
-    }
-}
-
-@media (min-width: 1200px) {
-    .hero {
-        min-height: 360px;
-    }
-}
-
-@media (min-width: 1700px) and (min-height: 880px) {
-    .hero {
-        padding: 34px 32px 30px;
-    }
-}
-
 .heroShape {
     position: absolute;
-    top: -64px;
-    right: -52px;
-    width: 210px;
-    height: 210px;
+    top: -70px;
+    right: -60px;
+    width: 200px;
+    height: 200px;
     clip-path: url(#bentoFlow);
-    background: rgba(255, 158, 184, 0.22);
+    background: rgba(255, 217, 226, 0.16);
     pointer-events: none;
-    animation: bentoSway 14s var(--bento-ease-soft) infinite;
+    animation: bentoSway 20s var(--bento-ease-soft) infinite;
 }
 
 .heroTop {
@@ -71,6 +43,7 @@
     display: flex;
     align-items: center;
     gap: 16px;
+    flex: none;
     min-width: 0;
 }
 
@@ -78,42 +51,22 @@
     position: relative;
     width: 76px;
     height: 76px;
-    flex-shrink: 0;
-    animation: bentoAvatarPop 0.72s var(--bento-ease-back) 150ms both;
-}
-
-@media (min-width: 1200px) {
-    .avatarWrap {
-        width: 84px;
-        height: 84px;
-    }
-}
-
-@media (min-width: 1700px) and (min-height: 880px) {
-    .avatarWrap {
-        width: 104px;
-        height: 104px;
-    }
-
-    .avatarFace {
-        font-size: 44px;
-    }
+    flex: none;
+    animation: bentoAvatarPop 0.72s var(--bento-ease-back) 140ms both;
 }
 
 .avatarHalo {
     position: absolute;
     inset: -9px;
     clip-path: url(#bentoMorph);
-    background: rgba(255, 225, 234, 0.24);
-    animation: bentoPulse 4.5s ease-in-out infinite;
+    background: rgba(255, 225, 234, 0.22);
+    animation: bentoPulse 6s ease-in-out infinite;
     pointer-events: none;
 }
 
 .avatarFace {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    height: 100%;
+    position: absolute;
+    inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -123,25 +76,14 @@
     font-size: 31px;
     font-weight: 700;
     line-height: 1;
+    text-transform: uppercase;
     user-select: none;
-    transition: transform var(--bento-dur) var(--bento-ease-back);
-}
-
-.avatarWrap:hover .avatarFace {
-    transform: scale(1.06) rotate(-5deg);
-}
-
-@media (min-width: 900px) {
-    .avatarFace {
-        font-size: 36px;
-    }
 }
 
 .heroIdentity {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 8px;
     min-width: 0;
     flex: 1;
 }
@@ -149,11 +91,11 @@
 .username {
     margin: 0;
     max-width: 100%;
-    font-size: 22px;
-    line-height: 1.16;
+    font-size: 27px;
+    line-height: 31px;
     font-weight: 700;
-    letter-spacing: -0.4px;
-    color: var(--bento-on-surface);
+    letter-spacing: -0.6px;
+    color: var(--bento-on-primary-c);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -161,56 +103,24 @@
     animation: bentoSlideRight 0.5s var(--bento-ease) 220ms both;
 }
 
-@media (min-width: 900px) {
-    .username {
-        font-size: 22px;
-    }
-}
-
-@media (min-width: 1200px) {
-    .username {
-        font-size: 24px;
-        letter-spacing: -0.45px;
-    }
-}
-
-@media (min-width: 1600px) {
-    .username {
-        font-size: 28px;
-        letter-spacing: -0.5px;
-    }
-}
-
-@media (min-width: 1700px) and (min-height: 880px) {
-    .username {
-        font-size: 34px;
-        line-height: 40px;
-    }
-}
-
 .statusChip {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 6px 12px;
-    border-radius: 11px;
+    gap: 6px;
+    margin-top: 9px;
+    height: 30px;
+    padding: 0 13px 0 9px;
+    border-radius: 10px;
     background: var(--bento-on-primary-c);
     color: var(--bento-on-primary);
     font-size: 12.5px;
     font-weight: 700;
     line-height: 1;
-    letter-spacing: 0.1px;
     animation: bentoSlideRight 0.5s var(--bento-ease) 290ms both;
 }
 
-@media (min-width: 1700px) and (min-height: 880px) {
-    .statusChip {
-        height: 36px;
-        padding: 0 16px 0 12px;
-        border-radius: 12px;
-        font-size: 14px;
-        margin-top: 4px;
-    }
+.statusChip svg {
+    flex: none;
 }
 
 .statusChipWarn {
@@ -223,15 +133,13 @@
     color: var(--bento-crit-ink);
 }
 
-/* Traffic block pinned to bottom of hero card */
+/* Traffic block pinned to the very bottom of Hero card */
 .trafficBlock {
     position: relative;
     z-index: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
     margin-top: auto;
-    animation: bentoFadeIn 0.55s var(--bento-ease) 360ms both;
+    padding-top: 22px;
+    animation: bentoFadeIn 0.52s var(--bento-ease) 360ms both;
 }
 
 .trafficHead {
@@ -242,57 +150,367 @@
 }
 
 .trafficLabel {
-    font-size: 11.5px;
+    font-size: 12px;
     line-height: 16px;
     font-weight: 600;
     letter-spacing: 1.2px;
     text-transform: uppercase;
-    color: rgba(255, 225, 234, 0.78);
+    color: rgba(255, 225, 234, 0.75);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .trafficNumbers {
-    display: inline-flex;
+    display: flex;
     align-items: baseline;
-    gap: 5px;
-    font-family: 'Fira Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-variant-numeric: tabular-nums;
+    gap: 6px;
+    flex: none;
     white-space: nowrap;
-    flex-shrink: 0;
 }
 
 .trafficUsed {
-    font-size: 20px;
-    line-height: 24px;
+    font-family: 'Fira Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 22px;
+    line-height: 26px;
     font-weight: 500;
-    color: var(--bento-on-surface);
+    color: var(--bento-on-primary-c);
 }
 
 .trafficSlash {
-    font-size: 16px;
-    color: rgba(255, 225, 234, 0.52);
+    font-size: 18px;
+    line-height: 22px;
+    font-weight: 400;
+    color: rgba(255, 225, 234, 0.55);
 }
 
 .trafficCap {
-    font-size: 22px;
-    line-height: 24px;
+    font-size: 27px;
+    line-height: 28px;
     font-weight: 700;
     color: var(--bento-on-primary-c);
 }
 
-@media (min-width: 1200px) {
+/* Middle 2-Column Info Tiles (always visible) */
+.tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--bento-gap);
+    flex: none;
+}
+
+.tile {
+    padding: 16px 18px;
+    border-radius: var(--bento-r-sm);
+    background: var(--bento-secondary-container);
+    min-width: 0;
+    animation: bentoRiseIn 0.52s var(--bento-ease) 400ms both;
+}
+
+.tile:nth-child(2) {
+    animation-delay: 470ms;
+}
+
+.tileLabel {
+    display: block;
+    font-size: 11px;
+    line-height: 15px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: rgba(255, 217, 228, 0.7);
+    margin-bottom: 6px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tileValue {
+    display: block;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: 600;
+    color: var(--bento-on-secondary-c);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.toneOk {
+    background: var(--bento-ok-container);
+}
+
+.toneOk .tileLabel {
+    color: rgba(196, 245, 216, 0.75);
+}
+
+.toneOk .tileValue,
+.toneOk .expiryMain {
+    color: var(--bento-on-ok-c);
+}
+
+.toneWarn {
+    background: var(--bento-warn-container);
+}
+
+.toneWarn .tileLabel {
+    color: rgba(255, 224, 194, 0.75);
+}
+
+.toneWarn .tileValue,
+.toneWarn .expiryMain {
+    color: var(--bento-on-warn-c);
+}
+
+.toneCrit {
+    background: var(--bento-crit-container);
+}
+
+.toneCrit .tileLabel {
+    color: rgba(255, 217, 222, 0.75);
+}
+
+.toneCrit .tileValue,
+.toneCrit .expiryMain {
+    color: var(--bento-on-crit-c);
+}
+
+/* Bottom Expiry Bento Card (always visible) */
+.expiry {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 22px;
+    border-radius: var(--bento-r-sm) var(--bento-r-sm) var(--bento-r-lg) var(--bento-r-lg);
+    overflow: hidden;
+    flex: none;
+    min-width: 0;
+    animation: bentoRiseIn 0.54s var(--bento-ease) 540ms both;
+    transition: background 0.5s var(--bento-ease);
+}
+
+.expiryShape {
+    position: absolute;
+    right: -40px;
+    bottom: -70px;
+    width: 180px;
+    height: 180px;
+    clip-path: url(#bentoFlow2);
+    background: rgba(196, 245, 216, 0.14);
+    pointer-events: none;
+    animation: bentoSwayRev 21s var(--bento-ease-soft) infinite;
+}
+
+.toneWarn .expiryShape {
+    background: rgba(255, 224, 194, 0.18);
+}
+
+.toneCrit .expiryShape {
+    background: rgba(255, 217, 222, 0.16);
+}
+
+.expiryIcon {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex: none;
+    clip-path: url(#bentoGem);
+    background: var(--bento-on-ok-c);
+    color: var(--bento-ok-ink);
+    transition:
+        background 0.5s var(--bento-ease),
+        color 0.5s var(--bento-ease);
+}
+
+.toneWarn .expiryIcon {
+    background: var(--bento-on-warn-c);
+    color: var(--bento-warn-ink);
+}
+
+.toneCrit .expiryIcon {
+    background: var(--bento-on-crit-c);
+    color: var(--bento-crit-ink);
+}
+
+.expiryBody {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+}
+
+.expiryMain {
+    font-size: 17px;
+    line-height: 22px;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.expirySub {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+    color: rgba(196, 245, 216, 0.8);
+    margin-top: 1px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.toneWarn .expirySub {
+    color: rgba(255, 224, 194, 0.8);
+}
+
+.toneCrit .expirySub {
+    color: rgba(255, 217, 222, 0.8);
+}
+
+/* Desktop >= 900px */
+@media (min-width: 900px) {
+    .hero {
+        padding: 30px 28px 26px;
+    }
+
+    .avatarWrap {
+        width: 88px;
+        height: 88px;
+    }
+
+    .avatarFace {
+        font-size: 36px;
+    }
+
+    .username {
+        font-size: 30px;
+        line-height: 35px;
+    }
+
+    .statusChip {
+        margin-top: 10px;
+        height: 32px;
+        padding: 0 14px 0 10px;
+        border-radius: 11px;
+        font-size: 13px;
+    }
+
+    .trafficBlock {
+        padding-top: 26px;
+    }
+
     .trafficUsed {
-        font-size: 22px;
+        font-size: 26px;
+        line-height: 30px;
+    }
+
+    .trafficSlash {
+        font-size: 20px;
+        line-height: 24px;
     }
 
     .trafficCap {
-        font-size: 25px;
+        font-size: 32px;
+        line-height: 32px;
+    }
+
+    .tile {
+        padding: 20px 22px;
+    }
+
+    .tileLabel {
+        font-size: 12px;
+        line-height: 16px;
+        margin-bottom: 8px;
+    }
+
+    .tileValue {
+        font-size: 18px;
+        line-height: 22px;
+    }
+
+    .expiry {
+        padding: 24px 26px;
+    }
+
+    .expiryIcon {
+        width: 46px;
+        height: 46px;
+    }
+
+    .expiryMain {
+        font-size: 19px;
+        line-height: 24px;
+    }
+
+    .expirySub {
+        font-size: 14px;
+        line-height: 20px;
+        margin-top: 2px;
     }
 }
 
+/* Compact Desktop 900px - 1279px */
+@media (min-width: 900px) and (max-width: 1279px) {
+    .hero {
+        padding: 24px 22px 22px;
+    }
+
+    .avatarWrap {
+        width: 76px;
+        height: 76px;
+    }
+
+    .avatarFace {
+        font-size: 31px;
+    }
+
+    .username {
+        font-size: 24px;
+        line-height: 29px;
+    }
+}
+
+/* Ultrawide / 1920x1080 matching reference verbatim */
 @media (min-width: 1700px) and (min-height: 880px) {
+    .hero {
+        padding: 34px 32px 30px;
+    }
+
+    .avatarWrap {
+        width: 104px;
+        height: 104px;
+    }
+
+    .avatarFace {
+        font-size: 44px;
+    }
+
+    .username {
+        font-size: 36px;
+        line-height: 42px;
+    }
+
+    .statusChip {
+        height: 36px;
+        padding: 0 16px 0 12px;
+        border-radius: 12px;
+        font-size: 14px;
+        margin-top: 12px;
+    }
+
+    .trafficBlock {
+        padding-top: 30px;
+    }
+
     .trafficLabel {
         font-size: 14px;
         line-height: 18px;
@@ -313,283 +531,14 @@
         font-size: 36px;
         line-height: 36px;
     }
-}
 
-/* Middle 2-Column Info Tiles */
-.tiles {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--bento-gap);
-}
-
-.tile {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 6px;
-    min-height: 76px;
-    padding: 14px 18px;
-    border-radius: var(--bento-r-sm);
-    background: var(--bento-secondary-container);
-    color: var(--bento-on-secondary-c);
-    min-width: 0;
-    animation: bentoRiseIn 0.52s var(--bento-ease) 400ms both;
-    transition: background var(--bento-dur-fast) var(--bento-ease);
-}
-
-.tile:nth-child(2) {
-    animation-delay: 470ms;
-}
-
-@media (min-width: 900px) {
     .tile {
-        min-height: 84px;
-        padding: 16px 20px;
-    }
-}
-
-@media (min-width: 1700px) and (min-height: 880px) {
-    .tile {
-        min-height: 94px;
         padding: 22px 24px;
     }
 
     .tileLabel {
         font-size: 12.5px;
-        letter-spacing: 0.9px;
-    }
-
-    .tileValue {
-        font-size: 20px;
-        line-height: 24px;
-    }
-}
-
-.tileLabel {
-    font-size: 11px;
-    line-height: 15px;
-    font-weight: 600;
-    letter-spacing: 0.85px;
-    text-transform: uppercase;
-    opacity: 0.72;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.tileValue {
-    font-size: 16px;
-    line-height: 20px;
-    font-weight: 700;
-    color: var(--bento-on-surface);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-@media (min-width: 1200px) {
-    .tileValue {
-        font-size: 17px;
-    }
-}
-
-.toneOk {
-    background: var(--bento-ok-container);
-    color: var(--bento-on-ok-c);
-}
-
-.toneOk .tileValue,
-.toneOk .expiryMain {
-    color: var(--bento-on-ok-c);
-}
-
-.toneWarn {
-    background: var(--bento-warn-container);
-    color: var(--bento-on-warn-c);
-}
-
-.toneWarn .tileValue,
-.toneWarn .expiryMain {
-    color: var(--bento-on-warn-c);
-}
-
-.toneCrit {
-    background: var(--bento-crit-container);
-    color: var(--bento-on-crit-c);
-}
-
-.toneCrit .tileValue,
-.toneCrit .expiryMain {
-    color: var(--bento-on-crit-c);
-}
-
-/* Bottom Expiry Bento Card */
-.expiry {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    min-height: 82px;
-    padding: 16px 20px;
-    border-radius: var(--bento-r-sm) var(--bento-r-sm) var(--bento-r-lg) var(--bento-r-lg);
-    overflow: hidden;
-    min-width: 0;
-    animation: bentoRiseIn 0.54s var(--bento-ease) 540ms both;
-    transition: background 0.5s var(--bento-ease);
-}
-
-@media (min-width: 900px) {
-    .expiry {
-        min-height: 92px;
-        padding: 18px 22px;
-    }
-}
-
-.expiryShape {
-    position: absolute;
-    right: -36px;
-    bottom: -64px;
-    width: 180px;
-    height: 180px;
-    clip-path: url(#bentoFlow2);
-    background: rgba(196, 245, 216, 0.18);
-    pointer-events: none;
-    animation: bentoSwayRev 15s var(--bento-ease-soft) infinite;
-}
-
-.toneWarn .expiryShape {
-    background: rgba(255, 224, 194, 0.18);
-}
-
-.toneCrit .expiryShape {
-    background: rgba(255, 217, 222, 0.18);
-}
-
-.expiryIcon {
-    position: relative;
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    flex-shrink: 0;
-    clip-path: url(#bentoGem);
-    background: var(--bento-on-ok-c);
-    color: var(--bento-ok-ink);
-    transition:
-        background 0.5s var(--bento-ease),
-        color 0.5s var(--bento-ease),
-        transform var(--bento-dur) var(--bento-ease-back);
-}
-
-.expiry:hover .expiryIcon {
-    transform: scale(1.08) rotate(12deg);
-}
-
-.toneWarn .expiryIcon {
-    background: var(--bento-on-warn-c);
-    color: var(--bento-warn-ink);
-}
-
-.toneCrit .expiryIcon {
-    background: var(--bento-on-crit-c);
-    color: var(--bento-crit-ink);
-}
-
-.expiryBody {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-    flex: 1;
-}
-
-.expiryMain {
-    font-size: 17px;
-    line-height: 22px;
-    font-weight: 700;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-@media (min-width: 1200px) {
-    .expiryMain {
-        font-size: 18px;
-    }
-}
-
-.expirySub {
-    font-size: 13px;
-    line-height: 18px;
-    font-weight: 500;
-    opacity: 0.78;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-/* Collapsible variant button wrapper */
-.collapseToggle {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    width: 100%;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    text-align: inherit;
-    cursor: pointer;
-}
-
-.chevron {
-    position: relative;
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    flex-shrink: 0;
-    border-radius: 12px;
-    background: rgba(255, 225, 234, 0.14);
-    color: var(--bento-on-primary-c);
-    transition: transform 180ms var(--bento-ease);
-}
-
-.chevronOpen {
-    transform: rotate(180deg);
-}
-
-.collapseDetails {
-    display: flex;
-    flex-direction: column;
-    gap: var(--bento-gap);
-    padding-top: var(--bento-gap);
-}
-
-@media (min-width: 1700px) and (min-height: 880px) {
-    .avatarWrap {
-        width: 104px;
-        height: 104px;
-    }
-
-    .avatarFace {
-        font-size: 44px;
-    }
-
-    .tile {
-        min-height: 94px;
-        padding: 22px 24px;
-    }
-
-    .tileLabel {
-        font-size: 12.5px;
+        margin-bottom: 9px;
         letter-spacing: 0.9px;
     }
 
@@ -599,7 +548,6 @@
     }
 
     .expiry {
-        min-height: 104px;
         padding: 26px 28px;
     }
 
@@ -616,5 +564,6 @@
     .expirySub {
         font-size: 15px;
         line-height: 20px;
+        margin-top: 3px;
     }
 }
