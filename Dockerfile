@@ -1,7 +1,7 @@
 FROM node:24.22-trixie-slim AS frontend-build
 WORKDIR /opt/frontend
 
-COPY frontend/package*.json ./
+COPY frontend/package*.json frontend/.npmrc ./
 
 RUN npm ci --prefer-offline --no-audit --no-fund
 
