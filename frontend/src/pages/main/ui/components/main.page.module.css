@@ -1,0 +1,171 @@
+.pageShell {
+    width: 100%;
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 0 0 96px;
+}
+
+@media (min-width: 900px) {
+    .pageShell {
+        padding-bottom: 44px;
+    }
+}
+
+@media (min-width: 1700px) {
+    .pageShell {
+        max-width: 1680px;
+    }
+}
+
+/* Top navigation bar */
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 68px;
+    padding: 12px var(--bento-pad-x);
+    background: rgba(8, 8, 8, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+@media (min-width: 900px) {
+    .topbar {
+        position: relative;
+        min-height: 76px;
+        padding: 16px var(--bento-pad-x) 8px;
+        background: transparent;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}
+
+.brandGroup {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    user-select: none;
+}
+
+.brandMark {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    clip-path: url(#bentoMorph);
+    background: var(--bento-accent);
+    color: var(--bento-bg);
+    overflow: hidden;
+    transition: transform var(--bento-dur-fast) var(--bento-ease-back);
+}
+
+.brandMark:hover {
+    transform: scale(1.06) rotate(-4deg);
+}
+
+.brandMarkCustom {
+    background: var(--bento-surface-hi);
+}
+
+.brandLogoImg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.brandName {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.25px;
+    color: var(--bento-on-surface);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (min-width: 900px) {
+    .brandName {
+        font-size: 22px;
+    }
+}
+
+@media (min-width: 1700px) {
+    .brandName {
+        font-size: 24px;
+    }
+}
+
+.topbarActions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+/* Main Bento Shell */
+.shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 8px var(--bento-pad-x) 0;
+    align-items: start;
+}
+
+@media (min-width: 900px) {
+    .shell {
+        grid-template-columns: 330px minmax(0, 1fr);
+        gap: 18px;
+        padding-top: 16px;
+    }
+}
+
+@media (min-width: 1200px) {
+    .shell {
+        grid-template-columns: 372px minmax(0, 1fr);
+        gap: 22px;
+        align-items: stretch;
+    }
+}
+
+@media (min-width: 1600px) {
+    .shell {
+        grid-template-columns: 420px minmax(0, 1fr);
+        gap: 26px;
+    }
+}
+
+.shellSingle {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 1080px;
+    margin: 0 auto;
+}
+
+.sideCol {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.mainCol {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+.rawKeysWrap {
+    width: 100%;
+    min-width: 0;
+    padding: 20px var(--bento-pad-x) 0;
+}

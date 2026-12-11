@@ -1,20 +1,208 @@
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btnTonal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 48px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--bento-secondary-container);
+    color: var(--bento-on-secondary-c);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+        background var(--bento-dur-fast) var(--bento-ease),
+        color var(--bento-dur-fast) var(--bento-ease),
+        border-radius var(--bento-dur-fast) var(--bento-ease-back),
+        transform var(--bento-dur-fast) var(--bento-ease);
+}
+
+.btnTonal:hover {
+    background: var(--bento-secondary-container-hi);
+}
+
+.btnTonal:active {
+    border-radius: 28px;
+    transform: scale(0.97);
+}
+
+.btnLabel {
+    display: none;
+}
+
+@media (min-width: 900px) {
+    .btnTonal {
+        padding: 0 20px;
+    }
+
+    .btnLabel {
+        display: inline;
+    }
+}
+
+.btnIcon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--bento-border-subtle);
+    border-radius: 16px;
+    background: var(--bento-surface);
+    color: var(--bento-on-surface-var);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background var(--bento-dur-fast) var(--bento-ease),
+        border-color var(--bento-dur-fast) var(--bento-ease),
+        color var(--bento-dur-fast) var(--bento-ease),
+        border-radius var(--bento-dur-fast) var(--bento-ease-back),
+        transform var(--bento-dur-fast) var(--bento-ease);
+}
+
+.btnIcon:hover {
+    background: var(--bento-surface-hi);
+    border-color: var(--bento-border-pink);
+    color: var(--bento-primary);
+}
+
+.btnIcon:active {
+    border-radius: 28px;
+    transform: scale(0.96);
+}
+
+/* Modal sheet matching reference */
 .modalContent {
-    background: rgba(22, 27, 35, 0.95);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: var(--bento-surface) !important;
+    border: 1px solid rgba(255, 158, 184, 0.14) !important;
+    border-radius: 34px !important;
+    box-shadow: 0 28px 72px rgba(0, 0, 0, 0.82) !important;
+    padding: 8px;
 }
 
 .modalHeader {
-    background: transparent;
+    background: transparent !important;
+    padding: 18px 22px 6px;
 }
 
 .modalTitle {
-    font-weight: 600;
-    color: white;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: var(--bento-on-surface);
 }
 
-.actionIcon {
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+.modalBody {
+    padding: 10px 22px 22px;
+}
+
+.sheetStack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.qrFrame {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 232px;
+    height: 232px;
+    padding: 16px;
+    border-radius: 28px;
+    background: var(--bento-on-surface);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.qrImage {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.qrCaption {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+}
+
+.qrCaptionTitle {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--bento-on-surface);
+}
+
+.qrCaptionDesc {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--bento-on-surface-var);
+}
+
+.linkBox {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 18px;
+    background: var(--bento-surface-hi);
+    border: 1px solid var(--bento-border-subtle);
+    color: var(--bento-on-surface-var);
+    font-family: 'Fira Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
+    line-height: 1.45;
+    word-break: break-all;
+    text-align: center;
+    user-select: all;
+}
+
+.modalActions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+.btnPrimary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 48px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--bento-primary);
+    color: var(--bento-on-primary);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+        background var(--bento-dur-fast) var(--bento-ease),
+        border-radius var(--bento-dur-fast) var(--bento-ease-back),
+        transform var(--bento-dur-fast) var(--bento-ease);
+}
+
+.btnPrimary:hover {
+    background: var(--bento-primary-hover);
+}
+
+.btnPrimary:active {
+    border-radius: 28px;
+    transform: scale(0.97);
 }

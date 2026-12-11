@@ -1,9 +1,11 @@
+import { Menu, Text, useDirection } from '@mantine/core'
 import { getLanguageInfo, TSubscriptionPageLanguageCode } from '@remnawave/subscription-page-types'
-import { ActionIcon, Menu, Text, useDirection } from '@mantine/core'
 import { IconLanguage } from '@tabler/icons-react'
 import { useEffect } from 'react'
 
 import { vibrate } from '@shared/utils/vibrate'
+
+import classes from './language-picker.module.css'
 
 interface IProps {
     currentLang: TSubscriptionPageLanguageCode
@@ -17,6 +19,7 @@ export function LanguagePicker(props: IProps) {
     const { toggleDirection, dir } = useDirection()
 
     useEffect(() => {
+        document.documentElement.lang = currentLang
         if (currentLang === 'fa' && dir === 'ltr') {
             toggleDirection()
         }
@@ -34,6 +37,7 @@ export function LanguagePicker(props: IProps) {
         if (!localeInfo) return null
         return (
             <Menu.Item
+                className={item === currentLang ? classes.itemActive : undefined}
                 key={item}
                 leftSection={<Text>{localeInfo.emoji}</Text>}
                 onClick={() => {
@@ -49,22 +53,15 @@ export function LanguagePicker(props: IProps) {
     if (locales.length === 1) return null
 
     return (
-        <Menu position="bottom" width={150} withArrow={false} withinPortal>
+        <Menu position="bottom-end" width={164} withArrow={false} withinPortal>
             <Menu.Target>
-                <ActionIcon
-                    color="gray"
-                    radius="md"
-                    size="xl"
-                    style={{
-                        background: 'rgba(255, 255, 255, 0.02)',
-                        border: '1px solid rgba(255, 255, 255, 0.1)'
-                    }}
-                    variant="default"
-                >
-                    <IconLanguage size={22} />
-                </ActionIcon>
+                <button aria-label="Language" className={classes.trigger} type="button">
+                    <IconLanguage size={20} stroke={1.9} />
+                </button>
             </Menu.Target>
-            <Menu.Dropdown mah={250} style={{ overflowY: 'auto' }}>{items}</Menu.Dropdown>
+            <Menu.Dropdown mah={260} style={{ overflowY: 'auto' }}>
+                {items}
+            </Menu.Dropdown>
         </Menu>
     )
 }

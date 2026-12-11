@@ -1,0 +1,13 @@
+.iconWrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+}
+
+.iconWrap svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+}

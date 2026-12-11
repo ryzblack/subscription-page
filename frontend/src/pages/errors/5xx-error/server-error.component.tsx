@@ -1,4 +1,3 @@
-import { Button, Container, Group, Text, Title } from '@mantine/core'
 import { useNavigate } from 'react-router'
 
 import classes from './ServerError.module.css'
@@ -12,18 +11,14 @@ export function ErrorPageComponent() {
 
     return (
         <div className={classes.root}>
-            <Container>
+            <div className={classes.card}>
                 <div className={classes.label}>500</div>
-                <Title className={classes.title}>Something bad just happened...</Title>
-                <Text className={classes.description} size="lg" ta="center">
-                    Try to refresh the page.
-                </Text>
-                <Group justify="center">
-                    <Button onClick={handleRefresh} size="md" variant="outline">
-                        Refresh the page
-                    </Button>
-                </Group>
-            </Container>
+                <h1 className={classes.title}>Something bad just happened...</h1>
+                <p className={classes.description}>Try to refresh the page.</p>
+                <button className={classes.refreshBtn} onClick={handleRefresh} type="button">
+                    Refresh the page
+                </button>
+            </div>
         </div>
     )
 }

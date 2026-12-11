@@ -6,12 +6,13 @@ export function LoadingScreen({ height = '100%' }: { height?: string }) {
         <Center h={height}>
             <Stack align="center" gap="xs" w="100%">
                 <Spinner
+                    color="#f1396b"
+                    duration={1_900}
                     inner={50}
                     segments={30}
-                    size={150}
-                    duration={1_900}
-                    strokeLinecap="butt"
-                    thickness={2}
+                    size={136}
+                    strokeLinecap="round"
+                    thickness={2.5}
                 />
             </Stack>
         </Center>

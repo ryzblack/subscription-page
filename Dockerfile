@@ -1,3 +1,14 @@
+FROM node:24.22-trixie-slim AS frontend-build
+WORKDIR /opt/frontend
+
+COPY frontend/package*.json ./
+
+RUN npm ci --prefer-offline --no-audit --no-fund
+
+COPY frontend/ .
+
+RUN npm run start:build
+
 FROM node:24.22-trixie-slim AS backend-build
 WORKDIR /opt/app
 
@@ -27,8 +38,7 @@ LABEL org.opencontainers.image.documentation="https://docs.rw"
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 
 COPY --from=backend-build /opt/app/dist ./dist
-
-COPY frontend/dist/ ./frontend/
+COPY --from=frontend-build /opt/frontend/dist/ ./frontend/
 COPY backend/ecosystem.config.js ./
 COPY backend/docker-entrypoint.sh ./
 

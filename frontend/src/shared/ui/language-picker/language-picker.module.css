@@ -1,0 +1,35 @@
+.trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--bento-border-subtle);
+    border-radius: 16px;
+    background: var(--bento-surface);
+    color: var(--bento-on-surface-var);
+    cursor: pointer;
+    transition:
+        background var(--bento-dur-fast) var(--bento-ease),
+        border-color var(--bento-dur-fast) var(--bento-ease),
+        color var(--bento-dur-fast) var(--bento-ease),
+        border-radius var(--bento-dur-fast) var(--bento-ease-back),
+        transform var(--bento-dur-fast) var(--bento-ease);
+}
+
+.trigger:hover {
+    background: var(--bento-surface-hi);
+    border-color: var(--bento-border-pink);
+    color: var(--bento-primary);
+}
+
+.trigger:active {
+    border-radius: 28px;
+    transform: scale(0.96);
+}
+
+.itemActive {
+    background: var(--bento-primary-container) !important;
+    color: var(--bento-on-primary-c) !important;
+    font-weight: 700;
+}

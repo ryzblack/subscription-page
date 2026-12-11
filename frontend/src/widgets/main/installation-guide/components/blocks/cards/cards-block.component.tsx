@@ -1,69 +1,140 @@
-import { Card, Group, Stack, Text, Title } from '@mantine/core'
+import { TSubscriptionPageBlockConfig } from '@remnawave/subscription-page-types'
+import clsx from 'clsx'
 
-import { getColorGradient, getLocalizedText } from '@shared/utils/config-parser'
-import { ThemeIconShared } from '@shared/ui'
+import { getLocalizedText } from '@shared/utils/config-parser'
 
 import { IBlockRendererProps } from '../renderer-block.interface'
 import classes from './cards-block.module.css'
 
+type StepTone = 'add' | 'connect' | 'extra' | 'help' | 'install'
+
+function resolveStepTone(
+    block: TSubscriptionPageBlockConfig,
+    index: number,
+    total: number
+): StepTone {
+    const hasSubLink = block.buttons.some((button) => button.type === 'subscriptionLink')
+    if (hasSubLink) return 'add'
+
+    if (index === 0) return 'install'
+
+    const isLast = index === total - 1
+    if (
+        (isLast && block.buttons.length === 0) ||
+        block.svgIconColor === 'green' ||
+        block.svgIconColor === 'teal'
+    ) {
+        return 'connect'
+    }
+
+    if (
+        block.svgIconColor === 'violet' ||
+        block.svgIconColor === 'indigo' ||
+        block.svgIconColor === 'yellow' ||
+        block.svgIconColor === 'orange'
+    ) {
+        return 'extra'
+    }
+
+    return 'help'
+}
+
+const TONE_META: Record<StepTone, { cardClass: string; iconClass: string; shapeClass?: string }> = {
+    install: {
+        cardClass: classes.toneInstall,
+        iconClass: classes.iconFlower,
+        shapeClass: classes.shapeTopRight
+    },
+    add: {
+        cardClass: classes.toneAdd,
+        iconClass: classes.iconPuffy,
+        shapeClass: classes.shapeBottomRight
+    },
+    help: {
+        cardClass: classes.toneHelp,
+        iconClass: classes.iconGem
+    },
+    connect: {
+        cardClass: classes.toneConnect,
+        iconClass: classes.iconClover,
+        shapeClass: classes.shapeTopRight
+    },
+    extra: {
+        cardClass: classes.toneExtra,
+        iconClass: classes.iconSunny,
+        shapeClass: classes.shapeTopRight
+    }
+}
+
 export const CardsBlockRenderer = ({
     blocks,
-    isMobile,
     currentLang,
     renderBlockButtons,
     getIconFromLibrary
 }: IBlockRendererProps) => {
+    const isMulti = blocks.length >= 2
+    const isOddCount = blocks.length % 2 === 1
+
     return (
-        <Stack gap="sm">
+        <div className={clsx(classes.stepsGrid, isMulti && classes.stepsGridMulti)}>
             {blocks.map((block, index) => {
-                const gradientStyle = getColorGradient(block.svgIconColor)
+                const tone = resolveStepTone(block, index, blocks.length)
+                const meta = TONE_META[tone]
+                const iconHtml = getIconFromLibrary(block.svgIconKey)
+                const isLast = index === blocks.length - 1
+                const isBottomRowEvenLeft = !isOddCount && index === blocks.length - 2
+                const isBottomRowEvenRight = !isOddCount && isLast
+                const isFullSpanLast = isMulti && isOddCount && isLast
 
                 return (
-                    <Card
-                        className={classes.root}
+                    <article
+                        className={clsx(
+                            classes.step,
+                            meta.cardClass,
+                            isBottomRowEvenLeft && classes.stepBottomLeft,
+                            isBottomRowEvenRight && classes.stepBottomRight,
+                            isFullSpanLast && classes.stepFullSpan
+                        )}
                         key={index}
-                        p={{ base: 'sm', xs: 'md', sm: 'lg' }}
-                        radius="lg"
+                        style={{ animationDelay: `${index * 55}ms` }}
                     >
-                        <Group align="flex-start" gap={isMobile ? 'sm' : 'md'} wrap="nowrap">
-                            <ThemeIconShared
-                                getIconFromLibrary={getIconFromLibrary}
-                                gradientStyle={gradientStyle}
-                                isMobile={isMobile}
-                                svgIconColor={block.svgIconColor}
-                                svgIconKey={block.svgIconKey}
+                        {meta.shapeClass && (
+                            <div
+                                aria-hidden="true"
+                                className={clsx(classes.stepShape, meta.shapeClass)}
                             />
-                            <Stack gap={isMobile ? 'xs' : 'sm'} style={{ flex: 1, minWidth: 0 }}>
-                                <Title
-                                    c="white"
-                                    fw={600}
-                                    order={6}
-                                    style={{ wordBreak: 'break-word' }}
-                                >
-                                    <span
-                                        dangerouslySetInnerHTML={{
-                                            __html: getLocalizedText(block.title, currentLang)
-                                        }}
-                                    />
-                                </Title>
+                        )}
 
-                                <Text
-                                    size={isMobile ? 'xs' : 'sm'}
-                                    style={{ whiteSpace: 'pre-line', lineHeight: 1.6 }}
-                                >
-                                    <span
-                                        dangerouslySetInnerHTML={{
-                                            __html: getLocalizedText(block.description, currentLang)
-                                        }}
-                                    />
-                                </Text>
+                        <div className={clsx(classes.stepIcon, meta.iconClass)}>
+                            {iconHtml && (
+                                <span
+                                    aria-hidden="true"
+                                    className={classes.stepIconSvg}
+                                    dangerouslySetInnerHTML={{ __html: iconHtml }}
+                                />
+                            )}
+                        </div>
 
-                                {renderBlockButtons(block.buttons, 'light')}
-                            </Stack>
-                        </Group>
-                    </Card>
+                        <div className={classes.stepBody}>
+                            <h3
+                                className={classes.stepTitle}
+                                dangerouslySetInnerHTML={{
+                                    __html: getLocalizedText(block.title, currentLang)
+                                }}
+                            />
+
+                            <p
+                                className={classes.stepDesc}
+                                dangerouslySetInnerHTML={{
+                                    __html: getLocalizedText(block.description, currentLang)
+                                }}
+                            />
+
+                            {renderBlockButtons(block.buttons, 'light')}
+                        </div>
+                    </article>
                 )
             })}
-        </Stack>
+        </div>
     )
 }

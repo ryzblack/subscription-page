@@ -1,0 +1,160 @@
+.defsSvg {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.ambient {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.blob {
+    position: absolute;
+    display: block;
+    will-change: transform;
+}
+
+.blobA {
+    top: -120px;
+    left: -100px;
+    width: 360px;
+    height: 360px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle at 50% 50%,
+        rgba(241, 57, 107, 0.34),
+        rgba(241, 57, 107, 0) 70%
+    );
+    filter: blur(22px);
+    animation: bentoFloatA 30s ease-in-out infinite;
+}
+
+.blobB {
+    right: -130px;
+    bottom: -140px;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle at 50% 50%,
+        rgba(241, 57, 107, 0.2),
+        rgba(241, 57, 107, 0) 70%
+    );
+    filter: blur(26px);
+    animation: bentoFloatB 36s ease-in-out infinite;
+}
+
+.blobC {
+    top: 38%;
+    right: -110px;
+    width: 280px;
+    height: 280px;
+    clip-path: url(#bentoFlow2);
+    background: linear-gradient(140deg, rgba(241, 57, 107, 0.14), rgba(241, 57, 107, 0.02));
+    animation: bentoSwayRev 23s var(--bento-ease-soft) infinite;
+}
+
+.blobD,
+.blobE {
+    display: none;
+}
+
+@media (min-width: 900px) {
+    .blobA {
+        width: 540px;
+        height: 540px;
+        top: -180px;
+        left: -130px;
+    }
+
+    .blobB {
+        width: 580px;
+        height: 580px;
+        right: -140px;
+        bottom: -170px;
+    }
+
+    .blobC {
+        display: none;
+    }
+
+    .blobD {
+        display: block;
+        top: -70px;
+        right: -60px;
+        width: 340px;
+        height: 340px;
+        clip-path: url(#bentoFlow);
+        background: linear-gradient(140deg, rgba(255, 158, 184, 0.13), rgba(241, 57, 107, 0.02));
+        animation: bentoSway 19s var(--bento-ease-soft) infinite;
+    }
+
+    .blobE {
+        display: block;
+        left: -70px;
+        bottom: 6%;
+        width: 220px;
+        height: 220px;
+        clip-path: url(#bentoFlow2);
+        background: linear-gradient(140deg, rgba(241, 57, 107, 0.12), rgba(241, 57, 107, 0.015));
+        animation: bentoSwayRev 23s var(--bento-ease-soft) infinite;
+    }
+}
+
+/* Wavy traffic progress bar */
+.wave {
+    display: block;
+    width: 100%;
+    height: 20px;
+    overflow: visible;
+}
+
+@media (min-width: 900px) {
+    .wave {
+        height: 22px;
+    }
+}
+
+@media (min-width: 1700px) {
+    .wave {
+        height: 24px;
+    }
+}
+
+.waveTrack {
+    fill: none;
+    stroke: rgba(255, 225, 234, 0.28);
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+
+.waveFlow {
+    fill: none;
+    stroke: var(--bento-on-primary-c);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 26 74;
+    animation: bentoWaveDash 6s linear infinite;
+}
+
+.waveFill {
+    fill: none;
+    stroke: var(--bento-on-primary-c);
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    transition: clip-path 0.9s var(--bento-ease);
+}
+
+.waveFillWarn {
+    stroke: var(--bento-on-warn-c);
+}
+
+.waveFillCrit {
+    stroke: var(--bento-on-crit-c);
+}

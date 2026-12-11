@@ -1,23 +1,13 @@
-import {
-    ActionIcon,
-    Badge,
-    Box,
-    Card,
-    CopyButton,
-    Group,
-    Image,
-    ScrollArea,
-    Stack,
-    Text,
-    Title
-} from '@mantine/core'
-import { IconCheck, IconCopy, IconKey, IconQrcode } from '@tabler/icons-react'
+import { CopyButton, Group, ScrollArea, Stack, Text } from '@mantine/core'
 import { modals } from '@mantine/modals'
+import { IconCheck, IconCopy, IconKey, IconQrcode } from '@tabler/icons-react'
+import clsx from 'clsx'
 import { renderSVG } from 'uqr'
 
-import { useSubscription } from '@entities/subscription-info-store'
-import { vibrate } from '@shared/utils/vibrate'
 import { useTranslation } from '@shared/hooks'
+import { vibrate } from '@shared/utils/vibrate'
+
+import { useSubscription } from '@entities/subscription-info-store'
 
 import classes from './raw-keys.module.css'
 
@@ -61,8 +51,8 @@ export const RawKeysWidget = ({ isMobile }: IProps) => {
 
     const handleShowQr = (link: ParsedLink) => {
         const qrCode = renderSVG(link.fullLink, {
-            whiteColor: '#161B22',
-            blackColor: '#22d3ee'
+            whiteColor: '#f7edf0',
+            blackColor: '#080808'
         })
 
         modals.open({
@@ -74,11 +64,14 @@ export const RawKeysWidget = ({ isMobile }: IProps) => {
                 title: classes.modalTitle
             },
             children: (
-                <Stack align="center">
-                    <Image
-                        src={`data:image/svg+xml;utf8,${encodeURIComponent(qrCode)}`}
-                        style={{ borderRadius: 'var(--mantine-radius-md)' }}
-                    />
+                <Stack align="center" gap="md" pb="sm">
+                    <div className={classes.qrFrame}>
+                        <img
+                            alt={link.name}
+                            className={classes.qrImage}
+                            src={`data:image/svg+xml;utf8,${encodeURIComponent(qrCode)}`}
+                        />
+                    </div>
                     <Text c="dimmed" size="sm" ta="center">
                         {t(baseTranslations.scanToImport)}
                     </Text>
@@ -88,83 +81,71 @@ export const RawKeysWidget = ({ isMobile }: IProps) => {
     }
 
     return (
-        <Card p={{ base: 'sm', xs: 'md', sm: 'lg', md: 'xl' }} radius="lg">
-            <Stack gap="md">
-                <Group gap="sm" justify="space-between">
-                    <Title c="white" fw={600} order={4}>
-                        {t(baseTranslations.connectionKeysHeader)}
-                    </Title>
-                    {parsedLinks.length > 1 && (
-                        <Badge color="cyan" size="lg" variant="light">
-                            {parsedLinks.length}
-                        </Badge>
-                    )}
-                </Group>
+        <section className={classes.card}>
+            <div className={classes.headerRow}>
+                <h3 className={classes.headerTitle}>{t(baseTranslations.connectionKeysHeader)}</h3>
+                {parsedLinks.length > 1 && (
+                    <span className={classes.countBadge}>{parsedLinks.length}</span>
+                )}
+            </div>
 
-                <ScrollArea.Autosize mah={300} scrollbars="y">
-                    <Stack gap="xs">
-                        {parsedLinks.map((link, index) => (
-                            <Box className={classes.keyBox} key={index} p="xs">
-                                <Box className={classes.keyRow}>
-                                    <Box className={classes.keyInfo}>
-                                        <IconKey
-                                            size={isMobile ? 16 : 18}
-                                            style={{
-                                                color: 'var(--mantine-color-cyan-4)',
-                                                flexShrink: 0
-                                            }}
-                                        />
-                                        <Box className={classes.keyName}>
-                                            <Text
-                                                c="white"
-                                                fw={500}
-                                                size={isMobile ? 'xs' : 'sm'}
-                                                span
+            <ScrollArea.Autosize mah={300} scrollbars="y">
+                <Stack gap={6}>
+                    {parsedLinks.map((link, index) => (
+                        <div className={classes.keyBox} key={index}>
+                            <div className={classes.keyRow}>
+                                <div className={classes.keyInfo}>
+                                    <IconKey
+                                        className={classes.keyIcon}
+                                        size={isMobile ? 16 : 18}
+                                        stroke={1.9}
+                                    />
+                                    <span className={classes.keyName} title={link.name}>
+                                        {link.name}
+                                    </span>
+                                </div>
+
+                                <Group gap={6} wrap="nowrap">
+                                    <CopyButton value={link.fullLink}>
+                                        {({ copied, copy }) => (
+                                            <button
+                                                aria-label={t(baseTranslations.copyLink)}
+                                                className={clsx(
+                                                    classes.iconBtn,
+                                                    copied && classes.iconBtnCopied
+                                                )}
+                                                onClick={() => {
+                                                    vibrate('drop')
+                                                    copy()
+                                                }}
+                                                type="button"
                                             >
-                                                {link.name}
-                                            </Text>
-                                        </Box>
-                                    </Box>
+                                                {copied ? (
+                                                    <IconCheck size={16} stroke={2.2} />
+                                                ) : (
+                                                    <IconCopy size={16} stroke={1.9} />
+                                                )}
+                                            </button>
+                                        )}
+                                    </CopyButton>
 
-                                    <Group gap={4} wrap="nowrap">
-                                        <CopyButton value={link.fullLink}>
-                                            {({ copied, copy }) => (
-                                                <ActionIcon
-                                                    color={copied ? 'teal' : 'gray'}
-                                                    onClick={() => {
-                                                        vibrate('drop')
-                                                        copy()
-                                                    }}
-                                                    size={isMobile ? 'sm' : 'md'}
-                                                    variant="subtle"
-                                                >
-                                                    {copied ? (
-                                                        <IconCheck size={isMobile ? 14 : 16} />
-                                                    ) : (
-                                                        <IconCopy size={isMobile ? 14 : 16} />
-                                                    )}
-                                                </ActionIcon>
-                                            )}
-                                        </CopyButton>
-
-                                        <ActionIcon
-                                            color="cyan"
-                                            onClick={() => {
-                                                vibrate('tap')
-                                                handleShowQr(link)
-                                            }}
-                                            size={isMobile ? 'sm' : 'md'}
-                                            variant="subtle"
-                                        >
-                                            <IconQrcode size={isMobile ? 14 : 16} />
-                                        </ActionIcon>
-                                    </Group>
-                                </Box>
-                            </Box>
-                        ))}
-                    </Stack>
-                </ScrollArea.Autosize>
-            </Stack>
-        </Card>
+                                    <button
+                                        aria-label={t(baseTranslations.scanToImport)}
+                                        className={classes.iconBtn}
+                                        onClick={() => {
+                                            vibrate('tap')
+                                            handleShowQr(link)
+                                        }}
+                                        type="button"
+                                    >
+                                        <IconQrcode size={16} stroke={1.9} />
+                                    </button>
+                                </Group>
+                            </div>
+                        </div>
+                    ))}
+                </Stack>
+            </ScrollArea.Autosize>
+        </section>
     )
 }

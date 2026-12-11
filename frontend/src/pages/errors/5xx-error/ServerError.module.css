@@ -1,40 +1,73 @@
 .root {
-    padding-top: rem(80px);
-    padding-bottom: rem(80px);
-    height: 100vh;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 40px 20px;
     display: flex;
     align-items: center;
     justify-content: center;
+    background: var(--bento-bg);
+}
+
+.card {
+    width: 100%;
+    max-width: 520px;
+    padding: 40px 28px;
+    border-radius: 34px;
+    background: var(--bento-surface);
+    border: 1px solid var(--bento-border-pink);
+    text-align: center;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
 }
 
 .label {
-    text-align: center;
-    font-weight: 900;
-    font-size: rem(220px);
+    font-weight: 800;
+    font-size: clamp(72px, 16vw, 132px);
     line-height: 1;
-    margin-bottom: calc(var(--mantine-spacing-xl) * 1.5);
-    color: var(--mantine-color-blue-3);
-
-    @media (max-width: $mantine-breakpoint-sm) {
-        font-size: rem(120px);
-    }
+    margin-bottom: 16px;
+    color: var(--bento-accent);
+    letter-spacing: -2px;
 }
 
 .title {
-    text-align: center;
-    font-weight: 900;
-    font-size: rem(38px);
-    color: var(--mantine-color-white);
-
-    @media (max-width: $mantine-breakpoint-sm) {
-        font-size: rem(32px);
-    }
+    font-weight: 700;
+    font-size: clamp(24px, 5vw, 32px);
+    color: var(--bento-on-surface);
+    margin: 0;
 }
 
 .description {
-    max-width: rem(540px);
-    margin: auto;
-    margin-top: var(--mantine-spacing-xl);
-    margin-bottom: calc(var(--mantine-spacing-xl) * 1.5);
-    color: var(--mantine-color-blue-1);
+    margin: 14px auto 28px;
+    max-width: 400px;
+    color: var(--bento-on-surface-var);
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.refreshBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    padding: 0 28px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--bento-primary);
+    color: var(--bento-on-primary);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+        background var(--bento-dur-fast) var(--bento-ease),
+        border-radius var(--bento-dur-fast) var(--bento-ease-back),
+        transform var(--bento-dur-fast) var(--bento-ease);
+}
+
+.refreshBtn:hover {
+    background: var(--bento-primary-hover);
+}
+
+.refreshBtn:active {
+    border-radius: 28px;
+    transform: scale(0.97);
 }

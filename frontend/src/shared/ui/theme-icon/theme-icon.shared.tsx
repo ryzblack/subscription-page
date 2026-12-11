@@ -2,6 +2,8 @@ import { ThemeIcon } from '@mantine/core'
 
 import { ColorGradientStyle } from '@shared/utils/config-parser'
 
+import classes from './theme-icon.module.css'
+
 interface IProps {
     getIconFromLibrary: (iconKey: string) => string
     gradientStyle: ColorGradientStyle
@@ -9,6 +11,7 @@ interface IProps {
     svgIconColor: string
     svgIconKey: string
 }
+
 export const ThemeIconShared = (props: IProps) => {
     const { isMobile, svgIconColor, gradientStyle, svgIconKey, getIconFromLibrary } = props
 
@@ -26,10 +29,10 @@ export const ThemeIconShared = (props: IProps) => {
             variant="light"
         >
             <span
+                className={classes.iconWrap}
                 dangerouslySetInnerHTML={{
                     __html: getIconFromLibrary(svgIconKey)
                 }}
-                style={{ display: 'flex', alignItems: 'center' }}
             />
         </ThemeIcon>
     )

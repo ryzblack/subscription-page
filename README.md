@@ -1,6 +1,49 @@
-## Remnawave Subscription Page
+## Remnawave Subscription Page (Custom Bento Redesign Fork)
+
+Visual redesign fork of [Remnawave Subscription Page](https://github.com/remnawave/subscription-page) (`v8.0.1` base, compatible with Remnawave Panel `2.8.0`).
+All backend logic, API contracts, localization, dynamic branding, platforms, clients, instructions, and configuration mechanisms remain managed by the Remnawave Panel without hardcoding.
 
 Learn more about Remnawave [here](https://docs.rw/).
+
+---
+
+### Building the Docker Image
+
+The `Dockerfile` uses a self-contained multi-stage build (frontend + backend + runtime) preserving the upstream runtime contract (`APP_PORT`, `HEALTHCHECK /internal/health`, `docker-entrypoint.sh`, `pm2-runtime`).
+
+```bash
+docker build -t remnawave-subscription-page-custom:local .
+```
+
+### Safe Update on an Existing Docker Server (`update.sh`)
+
+`update.sh` updates **only** the subscription-page service in an existing Docker Compose deployment (`--no-deps`), preserving `.env`, networks, ports, domains, mounts, and all sibling services (Remnawave Panel, databases, nodes, reverse proxy, certificates).
+
+1. **Dry run (recommended first step):**
+   ```bash
+   ./update.sh --path /opt/remnawave/subscription --dry-run
+   ```
+
+2. **Apply update (builds from this fork, backs up config with `0700`/`0600` permissions, pins the previous image, recreates only the target service, and checks readiness):**
+   ```bash
+   ./update.sh --path /opt/remnawave/subscription
+   ```
+   If multiple Compose services exist in the same file, specify `--service <name>` explicitly:
+   ```bash
+   ./update.sh --path /opt/remnawave/docker-compose.yml --service remnawave-subscription-page
+   ```
+
+3. **Manual rollback:**
+   If startup or health checks fail, `update.sh` rolls back automatically. To roll back manually to the latest backup (or a specific backup directory):
+   ```bash
+   ./update.sh --path /opt/remnawave/subscription --rollback
+   # or a specific backup directory:
+   ./update.sh --path /opt/remnawave/subscription --rollback /opt/remnawave/subscription/.subpage-backups/<timestamp>
+   ```
+
+Run `./update.sh --help` for all supported options.
+
+---
 
 # Contributors
 

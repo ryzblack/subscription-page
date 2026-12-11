@@ -1,3 +1,243 @@
-.root:hover {
-    background: rgba(255, 255, 255, 0.04);
+.stepsGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--bento-gap);
+    width: 100%;
+}
+
+.step {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px;
+    border-radius: 10px;
+    background: var(--bento-surface);
+    color: var(--bento-on-surface);
+    border: 1px solid var(--bento-border-subtle);
+    overflow: hidden;
+    min-width: 0;
+    animation: bentoStepIn 0.34s var(--bento-ease) both;
+    transition:
+        background var(--bento-dur-fast) var(--bento-ease),
+        border-color var(--bento-dur-fast) var(--bento-ease);
+}
+
+.step:first-child {
+    border-radius: 28px 28px 10px 10px;
+}
+
+.step:last-child {
+    border-radius: 10px 10px 28px 28px;
+}
+
+.step:only-child {
+    border-radius: 28px;
+}
+
+/* Bento 2x2 Grid on Desktop >= 1200px matching screen-sub.png */
+@media (min-width: 1200px) {
+    .stepsGridMulti {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .stepsGridMulti .step {
+        padding: 24px 24px 26px;
+        border-radius: 12px;
+        min-height: 210px;
+    }
+
+    .stepsGridMulti .step:nth-child(1) {
+        border-radius: 30px 12px 12px 12px;
+    }
+
+    .stepsGridMulti .step:nth-child(2) {
+        border-radius: 12px 30px 12px 12px;
+    }
+
+    .stepsGridMulti .stepBottomLeft {
+        border-radius: 12px 12px 12px 30px;
+    }
+
+    .stepsGridMulti .stepBottomRight {
+        border-radius: 12px 12px 30px 12px;
+    }
+
+    .stepsGridMulti .stepFullSpan {
+        grid-column: 1 / -1;
+        border-radius: 12px 12px 30px 30px;
+        min-height: 160px;
+    }
+
+    .stepsGridMulti .step:only-child {
+        grid-column: 1 / -1;
+        border-radius: 30px;
+    }
+}
+
+/* Card Tonal Variants */
+.toneInstall {
+    background: var(--bento-secondary-container);
+    border-color: rgba(255, 158, 184, 0.1);
+}
+
+.toneAdd {
+    background: var(--bento-primary-container);
+    border-color: rgba(255, 158, 184, 0.16);
+}
+
+.toneHelp {
+    background: var(--bento-surface);
+    border-color: var(--bento-border-subtle);
+}
+
+.toneConnect {
+    background: var(--bento-ok-container);
+    border-color: rgba(196, 245, 216, 0.14);
+}
+
+.toneExtra {
+    background: var(--bento-info-container);
+    border-color: rgba(224, 220, 255, 0.14);
+}
+
+/* Decorative organic corner shapes inside cards */
+.stepShape {
+    position: absolute;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.shapeTopRight {
+    top: -58px;
+    right: -42px;
+    width: 170px;
+    height: 170px;
+    clip-path: url(#bentoFlow);
+    background: rgba(255, 225, 234, 0.08);
+    animation: bentoSway 22s var(--bento-ease-soft) infinite;
+}
+
+.toneConnect .shapeTopRight {
+    background: rgba(196, 245, 216, 0.09);
+    animation-duration: 25s;
+}
+
+.shapeBottomRight {
+    right: 14px;
+    bottom: -74px;
+    width: 172px;
+    height: 172px;
+    clip-path: url(#bentoFlow2);
+    background: rgba(255, 225, 234, 0.11);
+    animation: bentoSwayRev 24s var(--bento-ease-soft) infinite;
+}
+
+/* Organic Step Icon Badges */
+.stepIcon {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+}
+
+.stepIconSvg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+}
+
+.stepIconSvg svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+}
+
+.iconFlower {
+    clip-path: url(#bentoFlower);
+    background: var(--bento-on-primary-c);
+    color: var(--bento-on-primary);
+}
+
+.iconPuffy {
+    clip-path: url(#bentoPuffy);
+    background: var(--bento-on-primary-c);
+    color: var(--bento-on-primary);
+}
+
+.iconGem {
+    clip-path: url(#bentoGem);
+    background: var(--bento-surface-hi2);
+    color: var(--bento-on-surface-var);
+}
+
+.iconClover {
+    clip-path: url(#bentoClover);
+    background: var(--bento-on-ok-c);
+    color: var(--bento-ok-ink);
+}
+
+.iconSunny {
+    clip-path: url(#bentoSunny);
+    background: var(--bento-on-info-c);
+    color: var(--bento-info-ink);
+}
+
+/* Text Content */
+.stepBody {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+}
+
+.stepTitle {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.28;
+    font-weight: 700;
+    color: var(--bento-on-surface);
+    word-break: break-word;
+}
+
+@media (min-width: 1200px) {
+    .stepTitle {
+        font-size: 19.5px;
+    }
+}
+
+.toneConnect .stepTitle {
+    color: var(--bento-on-ok-c);
+}
+
+.stepDesc {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.62;
+    font-weight: 400;
+    color: var(--bento-on-surface-var);
+    white-space: pre-line;
+    word-break: break-word;
+}
+
+.toneAdd .stepDesc {
+    color: rgba(255, 225, 234, 0.86);
+}
+
+.toneConnect .stepDesc {
+    color: rgba(196, 245, 216, 0.84);
+}
+
+.toneExtra .stepDesc {
+    color: rgba(224, 220, 255, 0.84);
 }

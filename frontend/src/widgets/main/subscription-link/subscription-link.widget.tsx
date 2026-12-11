@@ -1,3 +1,6 @@
+import { useClipboard } from '@mantine/hooks'
+import { modals } from '@mantine/modals'
+import { notifications } from '@mantine/notifications'
 import {
     IconBrandDiscord,
     IconBrandTelegram,
@@ -6,16 +9,13 @@ import {
     IconLink,
     IconMessageChatbot
 } from '@tabler/icons-react'
-import { ActionIcon, Button, Group, Image, Stack, Text } from '@mantine/core'
-import { notifications } from '@mantine/notifications'
-import { useClipboard } from '@mantine/hooks'
-import { modals } from '@mantine/modals'
 import { renderSVG } from 'uqr'
 
-import { constructSubscriptionUrl } from '@shared/utils/construct-subscription-url'
-import { useSubscription } from '@entities/subscription-info-store'
-import { vibrate } from '@shared/utils/vibrate'
 import { useTranslation } from '@shared/hooks'
+import { constructSubscriptionUrl } from '@shared/utils/construct-subscription-url'
+import { vibrate } from '@shared/utils/vibrate'
+
+import { useSubscription } from '@entities/subscription-info-store'
 
 import classes from './subscription-link.module.css'
 
@@ -35,46 +35,36 @@ export const SubscriptionLinkWidget = ({ supportUrl, hideGetLink }: IProps) => {
     )
 
     const handleCopy = () => {
+        vibrate('drop')
         notifications.show({
             title: t(baseTranslations.linkCopied),
             message: t(baseTranslations.linkCopiedToClipboard),
-            color: 'cyan'
+            color: 'rosePink'
         })
         clipboard.copy(subscriptionUrl)
     }
 
-    const renderSupportLink = (supportUrl: string) => {
+    const renderSupportLink = (url: string) => {
         const iconConfig = {
-            't.me': { icon: IconBrandTelegram, color: '#0088cc' },
-            'discord.com': { icon: IconBrandDiscord, color: '#5865F2' },
-            'vk.com': { icon: IconBrandVk, color: '#0077FF' }
+            't.me': { icon: IconBrandTelegram },
+            'discord.com': { icon: IconBrandDiscord },
+            'vk.com': { icon: IconBrandVk }
         }
 
-        const matchedPlatform = Object.entries(iconConfig).find(([domain]) =>
-            supportUrl.includes(domain)
-        )
+        const matchedPlatform = Object.entries(iconConfig).find(([domain]) => url.includes(domain))
 
-        const { icon: Icon, color } = matchedPlatform
-            ? matchedPlatform[1]
-            : { icon: IconMessageChatbot, color: 'cyan' }
+        const Icon = matchedPlatform ? matchedPlatform[1].icon : IconMessageChatbot
 
         return (
-            <ActionIcon
-                c={color}
-                component="a"
-                href={supportUrl}
-                radius="md"
+            <a
+                aria-label="Support"
+                className={classes.btnIcon}
+                href={url}
                 rel="noopener noreferrer"
-                size="xl"
-                style={{
-                    background: 'rgba(255, 255, 255, 0.02)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)'
-                }}
                 target="_blank"
-                variant="default"
             >
-                <Icon />
-            </ActionIcon>
+                <Icon size={20} stroke={1.9} />
+            </a>
         )
     }
 
@@ -82,8 +72,8 @@ export const SubscriptionLinkWidget = ({ supportUrl, hideGetLink }: IProps) => {
         vibrate('tap')
 
         const subscriptionQrCode = renderSVG(subscriptionUrl, {
-            whiteColor: '#161B22',
-            blackColor: '#22d3ee'
+            whiteColor: '#f7edf0',
+            blackColor: '#080808'
         })
 
         modals.open({
@@ -92,50 +82,54 @@ export const SubscriptionLinkWidget = ({ supportUrl, hideGetLink }: IProps) => {
             classNames: {
                 content: classes.modalContent,
                 header: classes.modalHeader,
-                title: classes.modalTitle
+                title: classes.modalTitle,
+                body: classes.modalBody
             },
             children: (
-                <Stack align="center">
-                    <Image
-                        src={`data:image/svg+xml;utf8,${encodeURIComponent(subscriptionQrCode)}`}
-                        style={{ borderRadius: 'var(--mantine-radius-md)' }}
-                    />
-                    <Text c="white" fw={600} size="lg" ta="center">
-                        {t(baseTranslations.scanQrCode)}
-                    </Text>
-                    <Text c="dimmed" size="sm" ta="center">
-                        {t(baseTranslations.scanQrCodeDescription)}
-                    </Text>
+                <div className={classes.sheetStack}>
+                    <div className={classes.qrFrame}>
+                        <img
+                            alt={t(baseTranslations.scanQrCode)}
+                            className={classes.qrImage}
+                            src={`data:image/svg+xml;utf8,${encodeURIComponent(subscriptionQrCode)}`}
+                        />
+                    </div>
 
-                    <Button
-                        fullWidth
-                        leftSection={<IconCopy />}
-                        onClick={handleCopy}
-                        radius="md"
-                        variant="light"
-                    >
-                        {t(baseTranslations.copyLink)}
-                    </Button>
-                </Stack>
+                    <div className={classes.qrCaption}>
+                        <p className={classes.qrCaptionTitle}>{t(baseTranslations.scanQrCode)}</p>
+                        <p className={classes.qrCaptionDesc}>
+                            {t(baseTranslations.scanQrCodeDescription)}
+                        </p>
+                    </div>
+
+                    <div className={classes.linkBox}>{subscriptionUrl}</div>
+
+                    <div className={classes.modalActions}>
+                        <button className={classes.btnPrimary} onClick={handleCopy} type="button">
+                            <IconCopy size={18} stroke={2} />
+                            <span>{t(baseTranslations.copyLink)}</span>
+                        </button>
+                    </div>
+                </div>
             )
         })
     }
 
     return (
-        <Group gap="xs" ml="auto" wrap="nowrap">
+        <div className={classes.actions}>
             {!hideGetLink && (
-                <ActionIcon
-                    className={classes.actionIcon}
+                <button
+                    aria-label={t(baseTranslations.getLink)}
+                    className={classes.btnTonal}
                     onClick={handleGetLink}
-                    radius="md"
-                    size="xl"
-                    variant="default"
+                    type="button"
                 >
-                    <IconLink />
-                </ActionIcon>
+                    <IconLink size={18} stroke={2} />
+                    <span className={classes.btnLabel}>{t(baseTranslations.getLink)}</span>
+                </button>
             )}
 
             {supportUrl !== '' && renderSupportLink(supportUrl)}
-        </Group>
+        </div>
     )
 }

@@ -1,3 +1,4 @@
+export * from './bento-shapes'
 export * from './loading-screen'
 export * from './page'
 export * from './remnawave-logo'

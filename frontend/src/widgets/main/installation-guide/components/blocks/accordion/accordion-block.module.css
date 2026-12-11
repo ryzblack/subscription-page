@@ -1,32 +1,36 @@
 .accordionItem {
-    background: rgba(255, 255, 255, 0.02);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--bento-surface);
+    border: 1px solid var(--bento-border-subtle);
+    border-radius: 22px !important;
+    overflow: hidden;
+    animation: bentoStepIn 0.34s var(--bento-ease) both;
+    transition:
+        background var(--bento-dur-fast) var(--bento-ease),
+        border-color var(--bento-dur-fast) var(--bento-ease);
 }
 
 .accordionItem[data-active] {
-    background: rgba(255, 255, 255, 0.03);
-    border-color: rgba(34, 211, 238, 0.3);
+    background: var(--bento-secondary-container);
+    border-color: var(--bento-border-pink);
 }
 
 .accordionControl {
-    padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
-    border-radius: var(--mantine-radius-lg);
+    padding: 14px 18px;
+    border-radius: 22px;
 }
 
 .accordionControl:hover {
-    background: rgba(255, 255, 255, 0.02);
-    border-radius: var(--mantine-radius-lg);
+    background: rgba(255, 158, 184, 0.05);
 }
 
 .accordionChevron {
-    color: var(--mantine-color-dimmed);
+    color: var(--bento-on-surface-var);
     transform: translateZ(0);
     -webkit-transform: translateZ(0);
 }
 
 .accordionContent {
-    padding: 0 var(--mantine-spacing-md) var(--mantine-spacing-md);
-
+    padding: 0 18px 18px;
     will-change: height;
     -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
@@ -34,12 +38,4 @@
 
 .accordionLabel {
     padding: 0;
-}
-
-.stepBadge {
-    font-weight: 700;
-    font-size: 10px;
-    padding: 0 6px;
-    min-width: 20px;
-    height: 18px;
 }
