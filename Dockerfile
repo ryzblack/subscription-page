@@ -12,7 +12,7 @@ RUN npm run start:build
 FROM node:24.22-trixie-slim AS backend-build
 WORKDIR /opt/app
 
-COPY backend/package*.json ./
+COPY backend/package*.json backend/.npmrc ./
 COPY backend/tsconfig.json ./
 COPY backend/tsconfig.build.json ./
 
@@ -20,7 +20,7 @@ RUN npm ci --prefer-offline --no-audit --no-fund
 
 COPY backend/ .
 
-RUN npm run build \
+RUN NODE_ENV=production npm run build \
     && npm run trace
 
 FROM node:24.22-trixie-slim

@@ -17,7 +17,7 @@ import {
 
 import { AxiosService } from '@common/axios';
 import { TypedConfigService } from '@common/config/app-config';
-import { getAssetsPath, isDevelopment } from '@common/utils';
+import { getAssetsPath, isDevelopment, rejectRequest } from '@common/utils';
 import { decryptUuid, encryptUuid } from '@common/utils/crypt-utils';
 
 @Injectable()
@@ -25,6 +25,7 @@ export class WebpageService implements OnApplicationBootstrap {
     private readonly logger = new Logger(WebpageService.name);
     private readonly internalJwtSecret: string;
     private readonly subpageConfigUuid: string;
+    private readonly dropRejectedRequests: boolean;
     private readonly subpageConfigMap: Map<string, TSubscriptionPageRawConfig> = new Map();
     private indexTemplate: ejs.TemplateFunction;
 
@@ -35,6 +36,7 @@ export class WebpageService implements OnApplicationBootstrap {
     ) {
         this.internalJwtSecret = this.configService.getOrThrow('INTERNAL_JWT_SECRET');
         this.subpageConfigUuid = this.configService.getOrThrow('SUBPAGE_CONFIG_UUID');
+        this.dropRejectedRequests = this.configService.getOrThrow('DROP_REJECTED_REQUESTS');
     }
 
     public async onApplicationBootstrap(): Promise<void> {
@@ -191,7 +193,12 @@ export class WebpageService implements OnApplicationBootstrap {
             );
 
             if (!subscriptionDataResponse.isOk || !subscriptionDataResponse.response) {
-                res.socket?.destroy();
+                const statusCode = subscriptionDataResponse.isNotFound
+                    ? 404
+                    : subscriptionDataResponse.isTimeout
+                      ? 504
+                      : 502;
+                rejectRequest(res, statusCode, this.dropRejectedRequests);
                 return;
             }
 
@@ -201,7 +208,12 @@ export class WebpageService implements OnApplicationBootstrap {
             );
 
             if (!subpageConfigResponse.isOk || !subpageConfigResponse.response) {
-                res.socket?.destroy();
+                const statusCode = subpageConfigResponse.isNotFound
+                    ? 404
+                    : subpageConfigResponse.isTimeout
+                      ? 504
+                      : 502;
+                rejectRequest(res, statusCode, this.dropRejectedRequests);
                 return;
             }
 
@@ -209,7 +221,7 @@ export class WebpageService implements OnApplicationBootstrap {
 
             if (subpageConfig.webpageAllowed === false) {
                 this.logger.log(`Webpage access is not allowed by Remnawave's SRR.`);
-                res.socket?.destroy();
+                rejectRequest(res, 403, this.dropRejectedRequests);
                 return;
             }
 
@@ -238,7 +250,7 @@ export class WebpageService implements OnApplicationBootstrap {
         } catch (error) {
             this.logger.error(`Error in returnWebpage: ${error}`);
 
-            res.socket?.destroy();
+            rejectRequest(res, 502, this.dropRejectedRequests);
             return;
         }
     }

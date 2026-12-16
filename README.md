@@ -43,6 +43,23 @@ docker build -t remnawave-subscription-page-custom:local .
 
 Run `./update.sh --help` for all supported options.
 
+### Running Behind DDoS Protection / Multi-Hop Reverse Proxies
+
+If Subscription Page sits behind a DDoS-protection proxy (Cloudflare, DDoS-Guard, StormWall, Qrator, etc.) **and** a local reverse proxy (Nginx / Caddy):
+
+- **`TRUST_PROXY`**: set to `2` (or an explicit comma-separated list of trusted proxy IPs/CIDRs) so the real client IP is forwarded to Remnawave Panel instead of the DDoS proxy IP.
+- **`X-Forwarded-Proto`**: make sure your reverse proxy forwards `https` (multi-hop values such as `https, https` and `X-Forwarded-Scheme` / `Forwarded` are handled automatically, while plain `http` remains rejected).
+- **`HTTP_KEEP_ALIVE_TIMEOUT_MS`**: defaults to `65000` (65s) so Node does not close idle keep-alive connections before the upstream proxy (prevents intermittent `502 Bad Gateway` / `upstream prematurely closed connection`).
+- **`DROP_REJECTED_REQUESTS`**: defaults to `true` (upstream stealth socket-drop behavior). If your DDoS protection marks dropped sockets on unknown routes or missing subscriptions as origin `502` failures, set `DROP_REJECTED_REQUESTS=false` to return standard HTTP statuses (`400`/`403`/`404`/`502`/`504`).
+
+### Backend Regression Tests
+
+```bash
+cd backend && NODE_ENV=production npm run build && cd ..
+node --test tests/backend/subscription-delivery.test.mjs
+# or: make test-backend
+```
+
 ### Automated Animation Verification
 
 Run the Playwright + CDP animation verification suite against the local production build (builds `frontend/dist` first if needed):

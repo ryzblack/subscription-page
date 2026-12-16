@@ -2,11 +2,22 @@ import { Request, Response, NextFunction } from 'express';
 
 import { Injectable, NestMiddleware } from '@nestjs/common';
 
+import { TypedConfigService } from '@common/config/app-config';
+import { rejectRequest } from '@common/utils';
+
 import { MarzbanService } from './marzban.service';
 
 @Injectable()
 export class MarzbanMiddleware implements NestMiddleware {
-    constructor(private readonly marzbanService: MarzbanService) {}
+    private readonly dropRejectedRequests: boolean;
+
+    constructor(
+        private readonly marzbanService: MarzbanService,
+        private readonly configService: TypedConfigService,
+    ) {
+        this.dropRejectedRequests = this.configService.getOrThrow('DROP_REJECTED_REQUESTS');
+    }
+
     async use(
         req: { clientIp: string; resolvedShortUuid?: string | null } & Request,
         res: Response,
@@ -20,7 +31,7 @@ export class MarzbanMiddleware implements NestMiddleware {
         );
 
         if (resolvedShortUuid.dropConnection) {
-            res.socket?.destroy();
+            rejectRequest(res, 404, this.dropRejectedRequests);
             return;
         }
 

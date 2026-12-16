@@ -13,7 +13,10 @@ import { WebpageModule } from '@modules/webpage/webpage.module';
         AppConfigModule,
         AxiosModule,
         WebpageModule,
-        ConditionalModule.registerWhen(MarzbanModule, 'MARZBAN_LEGACY_LINK_ENABLED'),
+        ConditionalModule.registerWhen(
+            MarzbanModule,
+            (env) => env.MARZBAN_LEGACY_LINK_ENABLED?.toLowerCase() === 'true',
+        ),
         SubscriptionModule,
     ],
 })

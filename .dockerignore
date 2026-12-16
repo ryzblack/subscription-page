@@ -13,4 +13,10 @@ frontend/dist
 .subpage-backups
 SPEC.md
 PROGRESS.md
+AGENTS.md
+.agents
+.scratch
+docs
+skills-lock.json
 tests
+

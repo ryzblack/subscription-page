@@ -18,10 +18,9 @@ import { APP_CONFIG_ROUTE_WO_LEADING_PATH } from '@remnawave/subscription-page-t
 import { TypedConfigService } from '@common/config/app-config';
 import { NotFoundExceptionFilter } from '@common/exception/not-found-exception.filter';
 import {
-    headerFilterMiddleware,
+    createCheckAssetsCookieMiddleware,
+    createProxyCheckMiddleware,
     noRobotsMiddleware,
-    proxyCheckMiddleware,
-    checkAssetsCookieMiddleware,
     getRealIp,
 } from '@common/middlewares';
 import { customLogFilter } from '@common/utils/filter-logs/filter-logs';
@@ -86,14 +85,16 @@ async function bootstrap(): Promise<void> {
         next();
     });
 
+    const dropRejectedRequests = config.getOrThrow('DROP_REJECTED_REQUESTS');
+
     if (!isDevelopment()) {
-        app.use(proxyCheckMiddleware);
+        app.use(createProxyCheckMiddleware(dropRejectedRequests));
     }
 
     app.use('/assets', cookieParser());
-    app.use('/assets', checkAssetsCookieMiddleware);
+    app.use('/assets', createCheckAssetsCookieMiddleware(dropRejectedRequests));
 
-    app.use(noRobotsMiddleware, getRealIp, headerFilterMiddleware);
+    app.use(noRobotsMiddleware, getRealIp);
 
     app.use(
         '/assets',
@@ -126,7 +127,7 @@ async function bootstrap(): Promise<void> {
         logger.info('[CONFIG] CUSTOM_SUB_PREFIX: not set');
     }
 
-    app.useGlobalFilters(new NotFoundExceptionFilter());
+    app.useGlobalFilters(new NotFoundExceptionFilter(dropRejectedRequests));
 
     app.enableCors({
         origin: '*',
@@ -137,6 +138,11 @@ async function bootstrap(): Promise<void> {
     app.enableShutdownHooks();
 
     await app.listen(Number(config.getOrThrow('APP_PORT')));
+
+    const httpServer = app.getHttpServer();
+    const keepAliveTimeoutMs = config.getOrThrow('HTTP_KEEP_ALIVE_TIMEOUT_MS');
+    httpServer.keepAliveTimeout = keepAliveTimeoutMs;
+    httpServer.headersTimeout = keepAliveTimeoutMs + 1_000;
 
     logger.info('\n' + (await getStartMessage()) + '\n');
 

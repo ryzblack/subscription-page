@@ -1,4 +1,6 @@
+import http from 'node:http';
 import type { IncomingHttpHeaders } from 'node:http';
+import https from 'node:https';
 
 import axios, { AxiosError, AxiosInstance, RawAxiosResponseHeaders } from 'axios';
 import { exit } from 'node:process';
@@ -18,21 +20,50 @@ import {
 } from '@remnawave/backend-contract';
 
 import { TypedConfigService } from '@common/config/app-config';
-import { IGNORED_HEADERS } from '@common/constants';
+import { isIgnoredOutboundHeader, isIgnoredResponseHeader } from '@common/constants';
 
 import { ICommandResponse } from '../types/command-response.type';
+
+export type TSubscriptionFetchResult =
+    | {
+          headers: RawAxiosResponseHeaders;
+          status: 'ok';
+          subscription: Buffer;
+      }
+    | {
+          status: 'not_found';
+      }
+    | {
+          code?: string;
+          httpStatus: number;
+          status: 'upstream_error';
+      };
+
+const TIMEOUT_ERROR_CODES = new Set(['ECONNABORTED', 'ETIMEDOUT']);
+
+function isTimeoutAxiosError(error: AxiosError): boolean {
+    return (
+        (typeof error.code === 'string' && TIMEOUT_ERROR_CODES.has(error.code)) ||
+        error.response?.status === 504
+    );
+}
 
 @Injectable()
 export class AxiosService implements OnModuleInit {
     private readonly logger = new Logger(AxiosService.name);
-    private subpageVersion: string;
+    private readonly subpageVersion = __RW_SUBPAGE_VERSION__;
+    private readonly egamesCookie?: string;
 
     public axiosInstance: AxiosInstance;
 
     constructor(private readonly configService: TypedConfigService) {
+        const panelRequestTimeoutMs = this.configService.getOrThrow('PANEL_REQUEST_TIMEOUT_MS');
+
         this.axiosInstance = axios.create({
             baseURL: this.configService.getOrThrow('REMNAWAVE_PANEL_URL'),
-            timeout: 10_000,
+            timeout: panelRequestTimeoutMs,
+            httpAgent: new http.Agent({ keepAlive: true }),
+            httpsAgent: new https.Agent({ keepAlive: true }),
             headers: {
                 'user-agent': 'Remnawave Subscription Page',
                 'x-subpage-version': this.subpageVersion,
@@ -50,6 +81,7 @@ export class AxiosService implements OnModuleInit {
         );
 
         const egamesCookie = this.configService.get('EGAMES_COOKIE');
+        this.egamesCookie = egamesCookie || undefined;
 
         if (caddyAuthApiToken) {
             this.axiosInstance.defaults.headers.common['X-Api-Key'] = caddyAuthApiToken;
@@ -67,14 +99,12 @@ export class AxiosService implements OnModuleInit {
             this.axiosInstance.defaults.headers.common['X-Forwarded-Proto'] = 'https';
         }
 
-        if (egamesCookie) {
-            this.axiosInstance.defaults.headers.common['Cookie'] = egamesCookie;
+        if (this.egamesCookie) {
+            this.axiosInstance.defaults.headers.common['Cookie'] = this.egamesCookie;
         }
     }
 
     async onModuleInit(): Promise<void> {
-        this.subpageVersion = __RW_SUBPAGE_VERSION__;
-
         this.logger.log(`Remnawave API URL: ${this.axiosInstance.defaults.baseURL}`);
 
         const remnawaveMetadata = await this.getRemnawaveMetadata();
@@ -245,7 +275,12 @@ export class AxiosService implements OnModuleInit {
             };
         } catch (error) {
             if (error instanceof AxiosError) {
-                this.logger.error('Error in GetSubscriptionInfo Request:', error.message);
+                const isNotFound = error.response?.status === 404;
+                const isTimeout = isTimeoutAxiosError(error);
+                this.logger.error(
+                    `Error in GetSubscriptionInfo Request (${error.response?.status ?? error.code ?? 'unknown'}): ${error.message}`,
+                );
+                return { isOk: false, isNotFound, isTimeout };
             } else {
                 this.logger.error('Error in GetSubscriptionInfo Request:', error);
             }
@@ -273,6 +308,14 @@ export class AxiosService implements OnModuleInit {
                 response: response.data.response,
             };
         } catch (error) {
+            if (error instanceof AxiosError) {
+                const isNotFound = error.response?.status === 404;
+                const isTimeout = isTimeoutAxiosError(error);
+                this.logger.error(
+                    `Error in GetSubpageConfig Request (${error.response?.status ?? error.code ?? 'unknown'}): ${error.message}`,
+                );
+                return { isOk: false, isNotFound, isTimeout };
+            }
             this.logger.error('Error in GetSubpageConfig Request:', error);
             return { isOk: false };
         }
@@ -284,52 +327,75 @@ export class AxiosService implements OnModuleInit {
         headers: NodeJS.Dict<string | string[]>,
         withClientType: boolean = false,
         clientType?: TRequestTemplateTypeKeys,
-    ): Promise<{
-        subscription: Buffer;
-        headers: RawAxiosResponseHeaders;
-    } | null> {
-        try {
-            let basePath = 'api/sub/' + encodeURIComponent(shortUuid);
+    ): Promise<TSubscriptionFetchResult> {
+        let basePath = 'api/sub/' + encodeURIComponent(shortUuid);
 
-            if (withClientType && clientType) {
-                basePath += '/' + encodeURIComponent(clientType);
+        if (withClientType && clientType) {
+            basePath += '/' + encodeURIComponent(clientType);
+        }
+
+        try {
+            const safeOutboundHeaders = Object.fromEntries(
+                Object.entries(headers).filter(
+                    ([key, value]) => value !== undefined && !isIgnoredOutboundHeader(key),
+                ),
+            );
+
+            const requestHeaders: Record<string, string | string[] | undefined> = {
+                ...safeOutboundHeaders,
+                Accept: '*/*',
+                'Cache-Control': 'no-cache, no-store, must-revalidate, private, max-age=0',
+                Pragma: 'no-cache',
+                Expires: '0',
+                'x-subpage-version': this.subpageVersion,
+                [REMNAWAVE_REAL_IP_HEADER]: clientIp,
+                Authorization: undefined,
+            };
+
+            if (this.egamesCookie) {
+                requestHeaders['Cookie'] = this.egamesCookie;
             }
 
             const response = await this.axiosInstance.request<Buffer>({
                 method: 'GET',
                 url: basePath,
                 responseType: 'arraybuffer',
-                headers: {
-                    ...headers,
-                    Accept: '*/*',
-                    'Cache-Control': 'no-cache, no-store, must-revalidate, private, max-age=0',
-                    Pragma: 'no-cache',
-                    Expires: '0',
-                    [REMNAWAVE_REAL_IP_HEADER]: clientIp,
-                    Authorization: undefined,
-                },
+                headers: requestHeaders,
             });
 
             return {
+                status: 'ok',
                 subscription: response.data,
                 headers: Object.fromEntries(
-                    Object.entries(response.headers).filter(([key]) => !IGNORED_HEADERS.has(key)),
+                    Object.entries(response.headers).filter(
+                        ([key, value]) => value !== undefined && !isIgnoredResponseHeader(key),
+                    ),
                 ),
             };
         } catch (error) {
             if (error instanceof AxiosError) {
-                if (error.response) {
-                    if (error.response.status === 404) {
-                        return null;
-                    }
+                if (error.response?.status === 404) {
+                    return { status: 'not_found' };
                 }
 
-                this.logger.error(`Error in GetSubscription Request: ${error.message}`);
-            } else {
-                this.logger.error(`Error in GetSubscription Request: ${error}`);
+                const httpStatus = isTimeoutAxiosError(error) ? 504 : 502;
+                this.logger.error(
+                    `Error in GetSubscription Request [${basePath}] (${error.response?.status ?? error.code ?? 'unknown'}): ${error.message}`,
+                );
+
+                return {
+                    status: 'upstream_error',
+                    httpStatus,
+                    code: error.code,
+                };
             }
 
-            return null;
+            this.logger.error(`Error in GetSubscription Request [${basePath}]: ${error}`);
+
+            return {
+                status: 'upstream_error',
+                httpStatus: 502,
+            };
         }
     }
 }

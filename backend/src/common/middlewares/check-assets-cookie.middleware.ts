@@ -4,40 +4,45 @@ import * as jwt from 'jsonwebtoken';
 import { Logger } from '@nestjs/common';
 
 import { IJwtPayload } from '@common/constants';
+import { rejectRequest } from '@common/utils';
 
 const logger = new Logger('CheckAssetsCookieMiddleware');
 
-export function checkAssetsCookieMiddleware(
-    req: { user: IJwtPayload } & Request,
-    res: Response,
-    next: NextFunction,
-) {
-    const secret = process.env.INTERNAL_JWT_SECRET;
+export function createCheckAssetsCookieMiddleware(dropRejectedRequests: boolean) {
+    return function checkAssetsCookieMiddlewareHandler(
+        req: { user: IJwtPayload } & Request,
+        res: Response,
+        next: NextFunction,
+    ) {
+        const secret = process.env.INTERNAL_JWT_SECRET;
 
-    if (!secret) {
-        logger.error('INTERNAL_JWT_SECRET is not set');
-        res.socket?.destroy();
+        if (!secret) {
+            logger.error('INTERNAL_JWT_SECRET is not set');
+            rejectRequest(res, 500, dropRejectedRequests);
 
-        return;
-    }
+            return;
+        }
 
-    if (!req.cookies.session) {
-        logger.debug('No session cookie found');
-        res.socket?.destroy();
+        if (!req.cookies.session) {
+            logger.debug('No session cookie found');
+            rejectRequest(res, 403, dropRejectedRequests);
 
-        return;
-    }
+            return;
+        }
 
-    try {
-        const jwtPayload = jwt.verify(req.cookies.session, secret);
+        try {
+            const jwtPayload = jwt.verify(req.cookies.session, secret);
 
-        req.user = jwtPayload as unknown as IJwtPayload;
-    } catch (error) {
-        logger.debug(error);
-        res.socket?.destroy();
+            req.user = jwtPayload as unknown as IJwtPayload;
+        } catch (error) {
+            logger.debug(error);
+            rejectRequest(res, 403, dropRejectedRequests);
 
-        return;
-    }
+            return;
+        }
 
-    return next();
+        return next();
+    };
 }
+
+export const checkAssetsCookieMiddleware = createCheckAssetsCookieMiddleware(true);

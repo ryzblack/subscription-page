@@ -76,6 +76,11 @@ fdev:
 	@echo "Running frontend in development mode..."
 	@cd frontend && npm run start:dev
 
+test-backend:
+	@echo "Running backend subscription delivery regression tests..."
+	@cd backend && NODE_ENV=production npm run build
+	@node --test tests/backend/subscription-delivery.test.mjs
+
 test-animations:
 	@echo "Running automated animation audit against production build..."
 	@AUDIT_PHASE=after node --test tests/animations/animation-audit.test.mjs

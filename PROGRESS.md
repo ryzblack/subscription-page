@@ -174,3 +174,65 @@
 2. **Устаревший Docker-слой или кэш при `docker build`:** сборка образа с устаревшим кэшем слоя `frontend-build` без пересборки `frontend/dist`.
 3. **Политики CSP (`Content-Security-Policy`) на reverse proxy:** строгий CSP без `'unsafe-inline'` для встроенных `style` (если инжектируются внешними прокси) или блокировка `data:` SVG-иконок.
 4. **Системная настройка ОС пользователя «Уменьшить движение» (`prefers-reduced-motion: reduce`):** намеренно отключает бесконечные декоративные и волновые анимации в соответствии со стандартом доступности.
+
+
+---
+
+## Этап 10 (Глубокий Code Review, установка mattpocock/skills, диагностика и исправление 502)
+
+### 1. Установка и настройка `mattpocock/skills`
+- Установлены релевантные engineering-skills из `https://github.com/mattpocock/skills` через официальный CLI (`npx skills@latest add mattpocock/skills -p -a antigravity -s setup-matt-pocock-skills diagnosing-bugs code-review tdd codebase-design --copy --no-telemetry -y`) в `.agents/skills/` (зафиксировано в `skills-lock.json`).
+- Выполнен repo-level setup (`setup-matt-pocock-skills`):
+  - Создан `AGENTS.md` с секцией `## Agent skills`.
+  - Созданы `docs/agents/issue-tracker.md` (локальный трекер `.scratch/`, т.к. `gh` CLI не установлен в среде; можно переключить на GitHub Issues после установки `gh`) и `docs/agents/domain.md` (single-context domain docs).
+  - Обновлены `.gitignore` (добавлен `/.scratch/`) и `.dockerignore` (исключены `.agents`, `AGENTS.md`, `docs`, `.scratch`, `skills-lock.json`).
+
+### 2. Сравнение форка с upstream (`remnawave/subscription-page`) и Two-Axis Code Review
+- **Сравнение с `v8.0.1` (`9045728`, последний коммит upstream `main`):** до этого этапа `git diff 9045728..HEAD -- backend/` был полностью пуст — все изменения форка находились в `frontend/`, `Dockerfile` (стадия `frontend-build`), `.dockerignore`, `update.sh`, `Makefile`, `tests/animations/` и документации.
+- **Сравнение `v7.2.6` (`5fefecd`, типичный образ для Remnawave 2.8.0) → `v8.0.1` (`9045728`, база форка):** рефакторинг `v8.0.0` (`65e2b5d`, `eeb81f5`, `a9c8c2e`, `3888602`) и `v7.2.6` (`0ce4588`, `70dc206`) внёс конкретные регрессии и дефекты в логику выдачи подписок и работу за DDoS-защитой / многоступенчатым reverse proxy.
+- **Two-Axis Review (`code-review`):**
+  - **Standards:** замечаний по кастомным компонентам `frontend/` и новым модулям `backend/` нет; отмечены upstream-особенности: `backend/.oxlintrc.json` ссылается на неустановленный `eslint-plugin-perfectionist`, `main.page.connector.tsx` содержит 1 upstream warning `set-state-in-effect`, в upstream есть открытый security PR #62 (`axios` 1.18.1 → 1.20.0, `proxy-addr` 2.0.7 → 2.0.8, `follow-redirects` 1.16.0 → 1.16.1 — не менялся в рамках данного ревью для минимизации diff).
+  - **Spec:** визуальный дизайн Bento Grid, анимации, локализация, динамическая конфигурация из панели Remnawave 2.8.0 и контракт `update.sh`/`Dockerfile` полностью сохранены.
+
+### 3. Установленные первопричины 502 за DDoS-защитой (подтверждены экспериментально в RED-фазе)
+1. **Регрессия `v8.0.0` в `headerFilterMiddleware` (`backend/src/common/middlewares/header-filter.middleware.ts`):**
+   - Вызывал `req.socket?.destroy()` (TCP RST → **502 Bad Gateway** на прокси/DDoS-защите) при отсутствии заголовка `User-Agent` (в `v7.2.6` такие запросы обслуживались штатно).
+   - Глобально удалял `host`, `x-forwarded-*`, `cf-*`, `x-real-ip` из `req.headers` **до** передачи их в Remnawave SRR (`POST /api/subscriptions/subpage-config/:shortUuid`), что ломало правила SRR по заголовкам (отказ SRR также сбрасывал сокет → **502**).
+2. **Жёсткая проверка `X-Forwarded-Proto === 'https'` в `proxyCheckMiddleware` (`backend/src/common/middlewares/proxy-check.middleware.ts`):**
+   - За двухступенчатой цепочкой `DDoS-защита → Nginx/Caddy → subpage` значения `X-Forwarded-Proto: https, https`, `HTTPS`, `X-Forwarded-Scheme: https` или RFC 7239 `Forwarded: for=...;proto=https` отвергались через `res.socket?.destroy()` → **502**.
+3. **Отсутствие `keepAliveTimeout` / `headersTimeout` на Node HTTP-сервере (`backend/src/main.ts`, upstream #47):**
+   - Дефолт Node.js `keepAliveTimeout = 5000ms` меньше keep-alive таймаута DDoS-защиты/Nginx/Caddy (60–75s), что вызывает гонку `upstream prematurely closed connection` → **502**.
+4. **Дефекты `AxiosService` (`backend/src/common/axios/axios.service.ts` + `ignored-headers.constant.ts`):**
+   - `x-subpage-version` всегда отправлялся как `undefined` (`this.subpageVersion` задавался в `onModuleInit()` уже после `axios.create()`).
+   - В `getSubscription()` не фильтровались клиентские `cookie` (`__ddg1_`, `cf_clearance` и т.д. — при этом перезаписывался `EGAMES_COOKIE`) и прокси-заголовки (`x-forwarded-host`, `x-forwarded-port`, `via`, `cdn-loop`, `cf-visitor`, `cf-ipcountry`, `dguard-*`, `x-ddos-*`).
+   - В фильтрации ответных заголовков панели в `v8.0.0` пропал `.toLowerCase()` и не исключались `set-cookie`, `via`, `date`, `content-encoding`, `proxy-connection`.
+   - Ошибки `404` и `5xx`/таймаут панели сливались в единый `null` со сбросом сокета.
+5. **Безусловный `socket.destroy()` на всех отказах (upstream #40/#59/PR #63):**
+   - Защита по умолчанию сохранена (`DROP_REJECTED_REQUESTS=true`), добавлен опциональный режим `DROP_REJECTED_REQUESTS=false` для сред, где DDoS-защита трактует сброс сокета как 502 (возвращаются корректные HTTP-коды `400`/`403`/`404`/`502`/`504` с различением 404 панели и 502/504 сбоя/таймаута).
+6. **Баг `ConditionalModule` в `backend/src/app.module.ts`:**
+   - Строковая форма `ConditionalModule.registerWhen(MarzbanModule, 'MARZBAN_LEGACY_LINK_ENABLED')` регистрировала `MarzbanModule` даже когда переменная не задана (`undefined !== 'false'`). Исправлено на явную проверку `=== 'true'`.
+
+### 4. Внесённые исправления
+- `backend/src/common/utils/reject-request.ts`, `backend/src/common/utils/index.ts`, `backend/src/common/types/command-response.type.ts`
+- `backend/src/common/config/app-config/config.schema.ts` (`DROP_REJECTED_REQUESTS`, `HTTP_KEEP_ALIVE_TIMEOUT_MS`, `PANEL_REQUEST_TIMEOUT_MS`, `FRONTEND_DIST_PATH`)
+- `backend/src/common/constants/ignored-headers.constant.ts` (`isIgnoredOutboundHeader`, `isIgnoredResponseHeader`)
+- `backend/src/common/middlewares/proxy-check.middleware.ts`, `backend/src/common/middlewares/header-filter.middleware.ts`, `backend/src/common/middlewares/check-assets-cookie.middleware.ts`
+- `backend/src/common/exception/not-found-exception.filter.ts`, `backend/src/modules/subscription/middlewares/client-type.middleware.ts`, `backend/src/modules/marzban/marzban.middleware.ts`
+- `backend/src/common/axios/axios.service.ts`, `backend/src/modules/subscription/subscription.service.ts`, `backend/src/modules/webpage/webpage.service.ts`
+- `backend/src/app.module.ts`, `backend/src/main.ts`, `backend/src/common/utils/startup-app/get-assets-path.ts`
+- `Dockerfile` (явный `NODE_ENV=production` для `backend-build` и `COPY backend/.npmrc`), `.env.sample`, `README.md`, `Makefile`
+- `tests/backend/subscription-delivery.test.mjs` — 10 интеграционных регрессионных тестов против реального собранного `backend/dist/main.js` и mock-панели Remnawave 2.8.0.
+
+### 5. Результаты проверок (Этап 10)
+| Проверка | Статус | Команда / результат |
+|---|---|---|
+| RED-фаза (до исправлений) | Подтверждена | `TEST_LEGACY_FS_PRELOAD=1 node --test tests/backend/subscription-delivery.test.mjs` → **4 passed / 6 failed** |
+| Backend typecheck + build | Пройдена | `cd backend && npm run typecheck && NODE_ENV=production npm run build` (0 errors, Rspack 4.92s) |
+| GREEN-фаза (после исправлений) | Пройдена | `node --test tests/backend/subscription-delivery.test.mjs` → **10 / 10 passed (0 failed)** |
+| `nf3` trace (Docker runtime) | Пройдена | `traceNodeModules` в изолированной temp-директории: 166 пакетов (`@nestjs/platform-express`, `axios` включены) |
+| Frontend typecheck + lint + build | Пройдена | `cd frontend && npm run typecheck && npm run lint && npm run start:build` (0 errors, 1 upstream warning, build 3.82s) |
+| Playwright-аудит анимаций | Пройдена | `AUDIT_PHASE=after node --test tests/animations/animation-audit.test.mjs` → **11 / 11 passed (0 failed)** |
+| `update.sh` синтаксис | Пройдена | `bash -n update.sh` (exit 0) |
+
+### 6. Ограничения проверки (честная фиксация)
+- В текущей среде по-прежнему нет доступа к `/var/run/docker.sock` и живому продакшен-серверу за DDoS-защитой. Все сетевые и прокси-сценарии верифицированы интеграционными тестами против реального собранного `backend/dist/main.js` и mock-панели Remnawave 2.8.0; после деплоя на сервере рекомендуется проверить `docker logs remnawave-subscription-page`, выставить `TRUST_PROXY=2` (или CIDR прокси) и при необходимости `DROP_REJECTED_REQUESTS=false`.

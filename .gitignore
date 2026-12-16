@@ -144,3 +144,4 @@ docker-compose-local.yml
 /frontend/public/assets/.app-config-v2.json
 /tests/animations/artifacts/
 /tests/animations/node_modules/
+/.scratch/

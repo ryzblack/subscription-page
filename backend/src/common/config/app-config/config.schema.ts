@@ -10,6 +10,15 @@ const booleanString = (def: 'true' | 'false' = 'false') =>
         .transform((val) => val === 'true')
         .pipe(z.boolean());
 
+const integerInRangeString = (def: string, min: number, max: number) =>
+    z
+        .string()
+        .default(def)
+        .transform((val) => (val.trim() === '' ? def : val.trim()))
+        .refine((val) => /^\d+$/.test(val), `Must be an integer between ${min} and ${max}.`)
+        .transform((val) => parseInt(val, 10))
+        .refine((val) => val >= min && val <= max, `Must be between ${min} and ${max}.`);
+
 const TRUST_PROXY_DEFAULT = '1';
 
 const isTrustProxy = (val: string): boolean => {
@@ -65,6 +74,10 @@ export const configSchema = z
         MARZBAN_LEGACY_SECRET_KEY: z.optional(z.string()),
         MARZBAN_LEGACY_SUBSCRIPTION_VALID_FROM: z.optional(z.string()),
         MARZBAN_LEGACY_DROP_REVOKED_SUBSCRIPTIONS: booleanString(),
+        DROP_REJECTED_REQUESTS: booleanString('true'),
+        HTTP_KEEP_ALIVE_TIMEOUT_MS: integerInRangeString('65000', 1_000, 600_000),
+        PANEL_REQUEST_TIMEOUT_MS: integerInRangeString('10000', 1_000, 120_000),
+        FRONTEND_DIST_PATH: z.optional(z.string()),
         INTERNAL_JWT_SECRET: z.string(),
         EGAMES_COOKIE: z.optional(z.string()),
     })

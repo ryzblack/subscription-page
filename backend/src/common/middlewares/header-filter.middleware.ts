@@ -1,18 +1,10 @@
 import { Request, Response, NextFunction } from 'express';
 
-import { IGNORED_HEADERS } from '@common/constants';
-
-export function headerFilterMiddleware(req: Request, _res: Response, next: NextFunction) {
-    for (const key of Object.keys(req.headers)) {
-        if (IGNORED_HEADERS.has(key)) {
-            delete req.headers[key];
-        }
-    }
-
-    if (!req.headers['user-agent']) {
-        req.socket?.destroy();
-        return;
-    }
-
+/**
+ * Kept as a backward-compatible pass-through export.
+ * Outbound and inbound header sanitization is performed per upstream call in AxiosService
+ * so that req.headers remains intact for Remnawave SRR and clients without User-Agent are not dropped.
+ */
+export function headerFilterMiddleware(_req: Request, _res: Response, next: NextFunction) {
     next();
 }
